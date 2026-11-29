@@ -1,0 +1,4 @@
+# /etc/dirwise-share.conf
+# 浏览器打开 /share/ 时的访问密码。保存后立即生效，不用重启；换密码会让旧 Cookie 失效。
+# 删掉这一行（或把值留空）时 /share/ 不需要密码。
+DIRWISE_SHARE_PASSWORD=change-me

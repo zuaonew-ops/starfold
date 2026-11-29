@@ -1,0 +1,8 @@
+{
+  "id": "example-hello",
+  "name": "示例插件",
+  "version": "1.0.0",
+  "description": "演示如何在侧栏加一个分组和一个对话框，可以直接改。",
+  "author": "Starfold",
+  "api": 1
+}

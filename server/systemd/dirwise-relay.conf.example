@@ -1,0 +1,7 @@
+# /etc/dirwise-relay.conf
+# 设备列表密码。写在这里的密码对所有客户端生效，保存后下一次请求就生效，不用重启服务。
+# 删掉这一行（或把值留空）就不需要密码，行为与旧版一致。
+#
+# 注意：relay 以 nobody 运行，这个文件必须是 root:nogroup 640（root:root 600 会读不到，
+# 服务会退回"不需要密码"）。
+DIRWISE_RELAY_PASSWORD=change-me

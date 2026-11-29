@@ -1,0 +1,99 @@
+[package]
+name = "starfold"
+version = "1.0.0"
+description = "A fast, keyboard-friendly file manager for Windows"
+authors = ["Arcly Studio"]
+license = "MIT"
+repository = "https://github.com/zuaonew-ops/starfold"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[features]
+# Build pro Microsoft Store (scripts/build-msix.ps1): bez otevírání stránky vydání na GitHubu.
+store = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# protocol-asset obsluhuje URL z convertFileSrc — bez něj se náhledy nenačtou.
+tauri = { version = "2", features = ["protocol-asset"] }
+serde = { version = "1", features = ["derive"] }
+# Už v závislostech Tauri; tady jen kontrola importovaného settings.json (Store build).
+serde_json = "1"
+dirs = "6.0.0"
+opener = "0.8.5"
+trash = "5.2.6"
+tauri-plugin-clipboard-manager = "2.3.2"
+tauri-plugin-store = "2"
+walkdir = "2"
+# Hlídání otevřených složek — výpis se obnoví sám, když se v nich něco změní.
+notify = "8"
+# Ikony ze shellu: HBITMAP → PNG → data URL.
+png = "0.18"
+base64 = "0.23"
+encoding_rs = "0.8"
+# Vzdálený přístup z prohlížeče (remote_access.rs): HTTP server, streamování
+# souborů, upload bez načtení celého souboru do paměti a detekce kódování.
+axum = "0.8"
+# 远程设备中转：WebSocket 长连接 + 设备注册表查询。
+tokio-tungstenite = { version = "0.28", features = ["rustls-tls-webpki-roots"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "webpki-roots", "stream", "query"] }
+tokio = { version = "1", features = ["net", "fs", "io-util", "time", "sync", "rt-multi-thread", "macros"] }
+tokio-util = { version = "0.7", features = ["io"] }
+http-body-util = "0.1"
+futures-util = "0.3"
+mime_guess = "2"
+percent-encoding = "2"
+chardetng = "0.1"
+getrandom = "0.2"
+
+[target."cfg(windows)".dependencies]
+# Cesty souborů přetažených z Průzkumníku (postMessageWithAdditionalObjects).
+# Stejná verze, jakou už táhne wry — nic nového se nekompiluje.
+webview2-com = "0.38"
+# Makro #[implement] (IDropSource v native_drag.rs) odkazuje na windows_core
+# přímo. Stejná verze, jakou už táhne windows — nic nového se nekompiluje.
+windows-core = "0.61"
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    # Ikony souborů ze shellu (HBITMAP → pixely přes GetDIBits).
+    "Win32_Graphics_Gdi",
+    # Schránka se soubory (CF_HDROP) — OpenClipboard, GlobalAlloc.
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_Storage_FileSystem",
+    # Vlastnosti médií pro náhledový sloupec (délka videa, rozměry, počet stran).
+    "Win32_Storage_EnhancedStorage",
+    "Win32_System_Variant",
+    "Win32_UI_Shell_PropertiesSystem",
+    # ShellExecuteW s verbem "openas" (dialog Otevřít v aplikaci) a COM pro něj.
+    "Win32_System_Com",
+    # Dotaz na sběrnici disku — USB SSD se hlásí jako pevný disk, ne jako výměnný.
+    "Win32_Security",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    # Tažení položek ven z aplikace (OLE DoDragDrop, IDropSource) — native_drag.rs.
+    "Win32_System_Ole",
+    # Výčet telefonů a fotoaparátů v „Tento počítač" (IShellItem::GetAttributes).
+    "Win32_System_SystemServices",
+    # Nastavení Průzkumníku „Zobrazovat skryté soubory" jako výchozí stav.
+    "Win32_System_Registry",
+    # Modul pro registraci třídy overlaye Snap Layouts (snap.rs).
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    # Stav levého tlačítka na startu nativního tažení (native_drag.rs).
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# Menší a rychlejší release build. panic = abort je v pořádku — aplikace
+# panic nezachytává, jen by ho rozvinula a skončila stejně.
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

@@ -1,0 +1,51 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+src-tauri/target
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Osobní poznámky k vývoji
+finder-windows-prompty.md
+
+# Screenshoty z vývoje designu — obsahují osobní cesty a názvy souborů
+docs/design/
+
+# Demo folder for screenshots
+docs/demo/
+
+# Pracovní soubory pro sociální sítě (lokálně)
+dirwise-socialni-site/
+dirwise-socialni-site.zip
+
+# Lokální data Claude Code (paměť agentů)
+.claude/*
+!.claude/settings.json
+
+# Local scratch: debug screenshots, helper scripts, dumps
+/_*
+/src-tauri/_*

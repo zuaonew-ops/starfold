@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17181b">
+<meta name="color-scheme" content="dark">
+<title>Starfold 远程文件</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<section id="login" class="login">
+  <div class="login-glow"></div>
+  <div class="login-card">
+    <div class="brand-mark">S</div>
+    <h1>Starfold <span>远程文件</span></h1>
+    <p class="login-sub">在外面也能浏览、上传和管理这台电脑上的文件。</p>
+    <label class="login-label" for="token">访问令牌</label>
+    <div class="token-row">
+      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 Starfold 里的访问令牌">
+      <button id="loginBtn" class="btn primary">连接</button>
+    </div>
+    <p id="loginError" class="login-error" hidden></p>
+    <p class="login-hint">令牌在电脑上的 Starfold → 更多 → 远程访问 里。连接会通过你自己的服务器加密传输。</p>
+  </div>
+  <div class="login-foot">Starfold Remote · <span id="loginVersion">1.0.0</span></div>
+</section>
+
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <button id="menuBtn" class="icon-btn only-mobile" aria-label="打开侧栏">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="brand">
+      <span class="brand-mark small">S</span>
+      <span class="brand-name">Starfold</span>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索当前文件夹">
+      <button id="searchClear" class="search-clear" hidden aria-label="清除搜索">×</button>
+    </div>
+    <div class="top-actions">
+      <button id="uploadBtn" class="btn primary">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <span class="btn-label">上传</span>
+      </button>
+      <button id="viewBtn" class="icon-btn" title="切换列表 / 网格" aria-label="切换视图">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+      </button>
+      <button id="moreBtn" class="icon-btn" title="更多" aria-label="更多">
+        <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside id="sidebar" class="sidebar" aria-label="位置">
+      <div class="side-head">
+        <span>位置</span>
+        <button id="sideClose" class="icon-btn only-mobile" aria-label="关闭侧栏">×</button>
+      </div>
+      <div id="roots" class="roots"></div>
+      <div class="side-foot">
+        <button id="hiddenBtn" class="side-action">
+          <svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          <span id="hiddenLabel">显示隐藏文件</span>
+        </button>
+        <button id="logoutBtn" class="side-action">
+          <svg viewBox="0 0 24 24"><path d="M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4"/><path d="M15 8l4 4-4 4m4-4H9"/></svg>
+          <span>退出登录</span>
+        </button>
+        <div id="serverInfo" class="server-info"></div>
+      </div>
+    </aside>
+    <div id="scrim" class="scrim" hidden></div>
+
+    <main class="main">
+      <div class="pathbar">
+        <div class="nav-group">
+          <button id="backBtn" class="icon-btn" title="后退 (Alt+←)" aria-label="后退">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button id="forwardBtn" class="icon-btn" title="前进 (Alt+→)" aria-label="前进">
+            <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button id="upBtn" class="icon-btn" title="上一级 (Alt+↑)" aria-label="上一级">
+            <svg viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+          </button>
+          <button id="refreshBtn" class="icon-btn" title="刷新 (F5)" aria-label="刷新">
+            <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+          </button>
+        </div>
+        <div id="crumbs" class="crumbs"></div>
+        <div class="pathbar-right">
+          <button id="newFolderBtn" class="btn ghost" title="新建文件夹">
+            <svg viewBox="0 0 24 24"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M12 11v5m-2.5-2.5h5"/></svg>
+            <span>新建文件夹</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="listArea" class="list-area">
+        <div id="listing" class="listing" tabindex="0"></div>
+        <div id="dropHint" class="drop-hint" hidden>松开以上传到当前文件夹</div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span id="countInfo">正在加载…</span>
+    <span id="selectionInfo" class="selection-info"></span>
+    <span class="spacer"></span>
+    <span id="connInfo" class="conn-info">已连接</span>
+  </footer>
+</div>
+
+<div id="preview" class="overlay" hidden>
+  <div class="preview-card" role="dialog" aria-modal="true" aria-label="文件预览">
+    <header class="preview-head">
+      <div class="preview-title-wrap">
+        <div id="previewTitle" class="preview-title"></div>
+        <div id="previewSub" class="preview-sub"></div>
+      </div>
+      <div class="preview-actions">
+        <button id="previewPrev" class="icon-btn" title="上一个 (←)" aria-label="上一个">‹</button>
+        <button id="previewNext" class="icon-btn" title="下一个 (→)" aria-label="下一个">›</button>
+        <button id="previewDownload" class="btn ghost">下载</button>
+        <button id="previewClose" class="icon-btn" title="关闭 (Esc)" aria-label="关闭">×</button>
+      </div>
+    </header>
+    <div id="previewBody" class="preview-body"></div>
+    <footer id="previewFoot" class="preview-foot"></footer>
+  </div>
+</div>
+
+<div id="dialog" class="overlay" hidden>
+  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <h2 id="dialogTitle" class="dialog-title"></h2>
+    <div id="dialogBody" class="dialog-body"></div>
+    <div id="dialogActions" class="dialog-actions"></div>
+  </div>
+</div>
+
+<div id="menu" class="menu" hidden role="menu"></div>
+
+<div id="uploads" class="uploads" hidden>
+  <header class="uploads-head">
+    <span>上传中</span>
+    <span id="uploadSummary" class="uploads-summary"></span>
+    <button id="uploadsClose" class="icon-btn" aria-label="关闭上传面板">×</button>
+  </header>
+  <div id="uploadList" class="upload-list"></div>
+</div>
+
+<div id="dropOverlay" class="drop-overlay" hidden>
+  <div class="drop-box">
+    <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <strong>松开鼠标上传</strong>
+    <span>文件会保存到当前打开的文件夹</span>
+  </div>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<input id="fileInput" type="file" multiple hidden>
+<input id="folderInput" type="file" webkitdirectory directory multiple hidden>
+
+<script src="app.js" defer></script>
+</body>
+</html>

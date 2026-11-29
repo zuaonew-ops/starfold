@@ -1,0 +1,26 @@
+[Unit]
+Description=Starfold shared folder (read-write)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+Environment=DIRWISE_SHARE_ROOT=/srv/dirwise-shared
+Environment=DIRWISE_SHARE_TRASH=/srv/dirwise-trash
+Environment=DIRWISE_SHARE_TOKEN=change-me-share-token
+Environment=DIRWISE_SHARE_CONFIG=/etc/dirwise-share.conf
+ExecStart=/usr/bin/python3 /opt/dirwise-share/share_server.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/dirwise-shared
+ReadWritePaths=/srv/dirwise-trash
+ProtectHome=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

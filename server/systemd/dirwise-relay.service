@@ -1,0 +1,23 @@
+[Unit]
+Description=Starfold relay (device registry + tunnel)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nobody
+Group=nogroup
+# 公网地址：设备列表里的 url 用它拼成 http://<IP>:<PORT>/d/<id>/。
+Environment=DIRWISE_RELAY_PUBLIC_IP=relay.example.com
+Environment=DIRWISE_RELAY_PUBLIC_PORT=10499
+Environment=DIRWISE_RELAY_CONFIG=/etc/dirwise-relay.conf
+ExecStart=/usr/bin/python3 /opt/dirwise-relay/relay.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

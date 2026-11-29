@@ -1,0 +1,7 @@
+{
+  "id": "remote",
+  "name": "远程连接",
+  "version": "1.8.0",
+  "description": "连接其他电脑和中转服务器上的共享盘，可以浏览和上传文件。",
+  "author": "Starfold"
+}
