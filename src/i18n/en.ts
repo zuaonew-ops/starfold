@@ -652,7 +652,7 @@ export const en = {
   "relay.deviceName": "Device name",
   "relay.saveName": "Save",
   "relay.server": "Server address",
-  "relay.serverPlaceholder": "e.g. 103.236.71.248 — port not needed",
+  "relay.serverPlaceholder": "e.g. 192.0.2.10 — port not needed",
   "relay.password": "Password",
   "relay.passwordPlaceholder": "Password set on the server",
   "relay.fetch": "Get devices",

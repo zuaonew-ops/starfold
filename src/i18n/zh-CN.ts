@@ -611,7 +611,7 @@ export const zhCN = {
   "relay.deviceName": "设备名称",
   "relay.saveName": "保存",
   "relay.server": "服务器地址",
-  "relay.serverPlaceholder": "例如 103.236.71.248，端口不用填",
+  "relay.serverPlaceholder": "例如 192.0.2.10，端口不用填",
   "relay.password": "访问密码",
   "relay.passwordPlaceholder": "服务器上设置的密码",
   "relay.fetch": "获取设备",

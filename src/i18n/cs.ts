@@ -675,7 +675,7 @@ export const cs = {
   "relay.deviceName": "Název zařízení",
   "relay.saveName": "Uložit",
   "relay.server": "Adresa serveru",
-  "relay.serverPlaceholder": "např. 103.236.71.248 — port není potřeba",
+  "relay.serverPlaceholder": "např. 192.0.2.10 — port není potřeba",
   "relay.password": "Heslo",
   "relay.passwordPlaceholder": "Heslo nastavené na serveru",
   "relay.fetch": "Načíst zařízení",
