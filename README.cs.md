@@ -6,7 +6,7 @@
 
 **Rychlý správce souborů pro Windows ovladatelný klávesnicí – sloupcové zobrazení, záložky, rozdělené okno, rychlý náhled a Ctrl+K.**
 
-[English](README.md) · **Čeština** · [Vydání](https://github.com/zuaonew-ops/starfold/releases) · [Issues](https://github.com/zuaonew-ops/starfold/issues) · [Soukromí](PRIVACY.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · **Čeština** · [Vydání](https://github.com/zuaonew-ops/starfold/releases) · [Issues](https://github.com/zuaonew-ops/starfold/issues) · [Soukromí](PRIVACY.md)
 
 [![Poslední verze](https://img.shields.io/github/v/release/zuaonew-ops/starfold)](https://github.com/zuaonew-ops/starfold/releases/latest)
 [![Stažení](https://img.shields.io/github/downloads/zuaonew-ops/starfold/total)](https://github.com/zuaonew-ops/starfold/releases)
@@ -252,7 +252,7 @@ npm run tauri build   # instalátor → src-tauri/target/release/bundle/nsis/
 
 ## Přispívání
 
-Chyby a pull requesty vítány v [Issues](https://github.com/zuaonew-ops/starfold/issues). Před PR spusť `npm run build` a v `src-tauri` `cargo clippy -- -D warnings` a `cargo test`. Texty UI jdou přes překlady v `src/i18n/` (čeština, angličtina a zjednodušená čínština). Bezpečnostní problémy: viz [SECURITY.md](SECURITY.md).
+Chyby a pull requesty vítány v [Issues](https://github.com/zuaonew-ops/starfold/issues). Před PR spusť `npm run build` a v `src-tauri` `cargo clippy -- -D warnings` a `cargo test`. Texty UI jsou v `src/i18n/` pro dva základní jazyky (angličtina, zjednodušená čínština); ostatní jazyky jsou pluginy — viz [starfold-lang-cs](https://github.com/zuaonew-ops/starfold-lang-cs) a [docs/plugins.md](docs/plugins.md). Bezpečnostní problémy: viz [SECURITY.md](SECURITY.md).
 
 Starfold vzniká s pomocí AI (Claude Code). Autor řídí návrh, testuje a kontroluje každou verzi.
 

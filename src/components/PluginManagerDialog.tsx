@@ -46,6 +46,8 @@ export function PluginManagerDialog({ onClose }: { onClose: () => void }) {
 
   /** Po každé změně je potřeba pluginy znovu načíst do rozhraní. */
   async function afterChange(message: string) {
+    // 「删除」需要点两次确认；别的操作做完就把确认状态清掉，免得误触。
+    setConfirmId(null);
     await reloadPlugins();
     await load();
     const failed = pluginErrors();
@@ -107,6 +109,21 @@ export function PluginManagerDialog({ onClose }: { onClose: () => void }) {
     }
   }
 
+  /** 内置插件被删掉后，从菜单走一圈回来太绕：这里给一个直接恢复的入口。 */
+  async function restoreBuiltin() {
+    if (busy) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await invoke<PluginInfo>("plugin_restore_builtin");
+      await afterChange(t("plugins.restored"));
+    } catch (err) {
+      setProblem(localizeError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function openDir() {
     try {
       await invoke("plugins_open_dir");
@@ -149,6 +166,9 @@ export function PluginManagerDialog({ onClose }: { onClose: () => void }) {
       setBusy(false);
     }
   }
+
+  // 内置插件被删掉后列表里就没有它了，用底部按钮把它找回来。
+  const hasBuiltin = plugins?.some((plugin) => plugin.builtin) ?? false;
 
   return (
     <Dialog
@@ -234,17 +254,17 @@ export function PluginManagerDialog({ onClose }: { onClose: () => void }) {
                 >
                   {plugin.enabled ? t("plugins.disable") : t("plugins.enable")}
                 </button>
-                {!plugin.builtin && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void remove(plugin)}
-                    className="rounded-md border border-line px-2 py-1 text-[11px] transition-colors hover:border-accent disabled:opacity-40"
-                    style={{ color: confirmId === plugin.id ? "var(--danger)" : "var(--text-secondary)" }}
-                  >
-                    {confirmId === plugin.id ? t("plugins.confirmRemove") : t("plugins.remove")}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void remove(plugin)}
+                  className="rounded-md border border-line px-2 py-1 text-[11px] transition-colors hover:border-accent disabled:opacity-40"
+                  style={{ color: confirmId === plugin.id ? "var(--danger)" : "var(--text-secondary)" }}
+                >
+                  {confirmId === plugin.id
+                    ? t(plugin.builtin ? "plugins.confirmRemoveBuiltin" : "plugins.confirmRemove")
+                    : t("plugins.remove")}
+                </button>
               </div>
             </div>
           ))}
@@ -276,6 +296,16 @@ export function PluginManagerDialog({ onClose }: { onClose: () => void }) {
         >
           {t("plugins.reload")}
         </button>
+        {plugins !== null && !hasBuiltin && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void restoreBuiltin()}
+            className="rounded-md border border-line px-2 py-1 text-[11px] text-primary transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
+          >
+            {t("plugins.restoreBuiltin")}
+          </button>
+        )}
       </div>
 
       {dir !== null && (

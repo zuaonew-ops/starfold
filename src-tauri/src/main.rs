@@ -1181,7 +1181,8 @@ fn open_file(window: tauri::WebviewWindow, path: String) -> CmdResult<()> {
 /// Stránka release v prohlížeči (proužek „Je k dispozici nová verze").
 /// Jen stránka vydání tohohle repozitáře — command nesmí otevírat cokoli.
 /// Repo bylo dřív pod krystof2-ops (finder-win, pak dirwise; GitHub staré adresy přesměruje) — platí všechny.
-const RELEASE_TAG_URLS: [&str; 3] = [
+const RELEASE_TAG_URLS: [&str; 4] = [
+    "https://github.com/zuaonew-ops/starfold/releases/tag/",
     "https://github.com/arcly-studio/dirwise/releases/tag/",
     "https://github.com/krystof2-ops/dirwise/releases/tag/",
     "https://github.com/krystof2-ops/finder-win/releases/tag/",
@@ -3507,6 +3508,7 @@ fn main() {
             plugins::plugin_set_enabled,
             plugins::plugin_install,
             plugins::plugin_remove,
+            plugins::plugin_restore_builtin,
             plugins::plugins_open_dir,
             plugins::plugins_dir_path,
             plugins::plugin_create_example,
@@ -3523,7 +3525,11 @@ mod release_url_tests {
 
     #[test]
     fn accepts_only_release_tag_pages() {
+        assert!(is_release_page("https://github.com/zuaonew-ops/starfold/releases/tag/v1.0.0"));
         assert!(is_release_page("https://github.com/krystof2-ops/finder-win/releases/tag/v1.3.0"));
+        assert!(!is_release_page("https://github.com/zuaonew-ops/starfold-evil/releases/tag/v1"));
+        assert!(!is_release_page("https://github.com/zuaonew-ops/starfold/releases/tag/"));
+        assert!(!is_release_page("https://github.com/zuaonew-ops/starfold/releases/tag/v1/../../x"));
         assert!(is_release_page("https://github.com/krystof2-ops/dirwise/releases/tag/v1.6.0"));
         assert!(is_release_page("https://github.com/arcly-studio/dirwise/releases/tag/v1.7.0"));
         assert!(!is_release_page("https://github.com/arcly-studio/dirwise-evil/releases/tag/v1"));

@@ -7,16 +7,13 @@ import * as storage from "./storage";
  * (žádná telemetrie, nic se neodesílá). Vypíná se v menu Více.
  */
 
-// Repo se dřív jmenovalo krystof2-ops/finder-win a krystof2-ops/dirwise (staré adresy API GitHub přesměruje).
-const LATEST_RELEASE = "https://api.github.com/repos/arcly-studio/dirwise/releases/latest";
-/** Fork Starfold: feed vydání patří pořád projektu Dirwise. Dokud nebude vlastní,
- *  appka se na GitHub neptá a proužek "nová verze" se neukazuje — jinak by
- *  nabízela stažení Dirwise 1.7.0 pod hlavičkou Starfoldu 1.0.0. */
-export const UPDATES_ENABLED = false;
-/** Stránka vydání — stejné pravidlo hlídá i backend (is_release_page). Starší verze
- *  aplikace dostávaly adresy pod krystof2-ops (finder-win i dirwise), proto platí všechny tři. */
+// Starfold má vlastní repozitář; staré adresy Dirwise jsou v povoleném seznamu dál,
+// aby odkaz na vydání fungoval i tehdy, když uživatel zůstal na starší verzi.
+const LATEST_RELEASE = "https://api.github.com/repos/zuaonew-ops/starfold/releases/latest";
+export const UPDATES_ENABLED = true;
+/** Stránka vydání — stejné pravidlo hlídá i backend (is_release_page). */
 const RELEASE_PAGE =
-  /^https:\/\/github\.com\/(arcly-studio\/dirwise|krystof2-ops\/(dirwise|finder-win))\/releases\/tag\/[A-Za-z0-9.-]+$/;
+  /^https:\/\/github\.com\/(zuaonew-ops\/starfold|arcly-studio\/dirwise|krystof2-ops\/(dirwise|finder-win))\/releases\/tag\/[A-Za-z0-9.-]+$/;
 
 function isReleasePage(url: string): boolean {
   return RELEASE_PAGE.test(url) && !url.includes("..");
@@ -50,15 +47,16 @@ async function fetchLatest(): Promise<AvailableUpdate | null> {
  * Novější verze, nebo null. Výsledek posledního dotazu se pamatuje
  * v settings.json, takže proužek se ukáže i ve dny, kdy se GitHubu neptá.
  */
-export async function checkForUpdate(): Promise<AvailableUpdate | null> {
+export async function checkForUpdate(force = false): Promise<AvailableUpdate | null> {
   if (!UPDATES_ENABLED) return null;
   // Store build se GitHubu neptá vůbec – aktualizace řeší Store (a CSP GitHub ani nepovolí).
   if (__STORE__) return null;
   await storage.init();
   const settings = storage.getSnapshot().updates;
-  if (!settings.check) return null;
+  // Ruční kontrola z menu funguje i při vypnutém automatickém dotazu.
+  if (!force && !settings.check) return null;
 
-  if (Date.now() - settings.lastCheck >= CHECK_INTERVAL_MS) {
+  if (force || Date.now() - settings.lastCheck >= CHECK_INTERVAL_MS) {
     try {
       await storage.setUpdates({ lastCheck: Date.now(), latest: await fetchLatest() });
     } catch {

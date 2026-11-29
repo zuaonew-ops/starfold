@@ -6,8 +6,8 @@
 //      a ve vlastnostech i props label / title / message / hint / confirmLabel.
 //      Komentáře se neberou. Výjimku jde označit komentářem `i18n-ignore`
 //      na stejném nebo předchozím řádku.
-//  (b) cs.ts a en.ts mají stejné klíče, plurály na obou stranách a stejné
-//      parametry {name} v textech.
+//  (b) en.ts je základ (klíče i plurály); zh-CN.ts a jazyk pluginu (cs.ts)
+//      musí mít tytéž klíče a stejné parametry {name} v textech.
 //
 // Bez nových závislostí — parser je TypeScript, který projekt už má.
 
@@ -220,11 +220,11 @@ function checkDictionaries() {
   for (const key of enEntries.keys()) {
     if (!csEntries.has(key)) problems.push(`src/i18n/cs.ts: chybí klíč "${key}" (je jen v en.ts)`);
   }
-  for (const key of csEntries.keys()) {
+  for (const key of enEntries.keys()) {
     if (!zhEntries.has(key)) problems.push(`src/i18n/zh-CN.ts: chybí klíč "${key}"`);
   }
   for (const key of zhEntries.keys()) {
-    if (!csEntries.has(key)) problems.push(`src/i18n/cs.ts: chybí klíč "${key}" (je jen v zh-CN.ts)`);
+    if (!enEntries.has(key)) problems.push(`src/i18n/en.ts: chybí klíč "${key}" (je jen v zh-CN.ts)`);
   }
 
   for (const [key, csValue] of csEntries) {
@@ -248,25 +248,25 @@ function checkDictionaries() {
     }
   }
 
-  for (const [key, csValue] of csEntries) {
+  for (const [key, enValue] of enEntries) {
     const zhValue = zhEntries.get(key);
     if (zhValue === undefined) continue;
 
-    const csPlural = typeof csValue === "object" && csValue !== null;
+    const enPlural = typeof enValue === "object" && enValue !== null;
     const zhPlural = typeof zhValue === "object" && zhValue !== null;
-    if (csPlural !== zhPlural) {
+    if (enPlural !== zhPlural) {
       problems.push(`"${key}": plurál jen v jednom jazyce (zh-CN)`);
       continue;
     }
     if (zhPlural && typeof zhValue.other !== "string") {
       problems.push(`src/i18n/zh-CN.ts "${key}": plurál potřebuje other`);
     }
-    if (placeholders(csValue) !== placeholders(zhValue)) {
-      problems.push(`"${key}": jiné parametry — cs {${placeholders(csValue)}}, zh-CN {${placeholders(zhValue)}}`);
+    if (placeholders(enValue) !== placeholders(zhValue)) {
+      problems.push(`"${key}": jiné parametry — en {${placeholders(enValue)}}, zh-CN {${placeholders(zhValue)}}`);
     }
   }
 
-  return csEntries.size;
+  return enEntries.size;
 }
 
 /* --------------------------------- běh ------------------------------------ */

@@ -77,6 +77,9 @@ pub struct PluginInfo {
 struct EnabledFile {
     #[serde(default)]
     enabled: Vec<String>,
+    /// 用户亲手删掉的内置插件：不再自动补回来，直到在插件对话框里点「恢复」。
+    #[serde(default)]
+    removed: Vec<String>,
 }
 
 fn data_dir(app: &AppHandle) -> PathBuf {
@@ -99,33 +102,39 @@ fn valid_id(id: &str) -> bool {
         && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
-fn load_enabled(dir: &Path) -> BTreeSet<String> {
-    let path = dir.join("enabled.json");
-    if let Ok(text) = fs::read_to_string(&path) {
+fn load_state(dir: &Path) -> EnabledFile {
+    if let Ok(text) = fs::read_to_string(dir.join("enabled.json")) {
         if let Ok(parsed) = serde_json::from_str::<EnabledFile>(&text) {
-            return parsed.enabled.into_iter().collect();
+            return parsed;
         }
     }
     // 第一次启动：内置插件默认开启。
-    let mut set = BTreeSet::new();
-    set.insert(BUILTIN_ID.to_string());
-    let _ = save_enabled(dir, &set);
-    set
+    let mut file = EnabledFile::default();
+    file.enabled.push(BUILTIN_ID.to_string());
+    let _ = save_state(dir, &file);
+    file
 }
 
-fn save_enabled(dir: &Path, enabled: &BTreeSet<String>) -> std::io::Result<()> {
-    let file = EnabledFile { enabled: enabled.iter().cloned().collect() };
+fn save_state(dir: &Path, state: &EnabledFile) -> std::io::Result<()> {
     fs::create_dir_all(dir)?;
     fs::write(
         dir.join("enabled.json"),
-        serde_json::to_string_pretty(&file).unwrap_or_else(|_| "{}".to_string()),
+        serde_json::to_string_pretty(state).unwrap_or_else(|_| "{}".to_string()),
     )
+}
+
+fn load_enabled(dir: &Path) -> BTreeSet<String> {
+    load_state(dir).enabled.into_iter().collect()
 }
 
 /// 内置插件随应用一起更新：第一次启动时释放到磁盘，之后清单版本变了就
 /// 换成新副本（用户自己的插件不受影响；内置插件是随应用分发的界面，必须
 /// 和后端的命令参数保持一致）。用户删了也会再补一份。
-fn ensure_builtin(dir: &Path) {
+fn ensure_builtin(dir: &Path, removed: &BTreeSet<String>) {
+    // 用户自己删掉的内置插件不再补回来。
+    if removed.contains(BUILTIN_ID) {
+        return;
+    }
     let folder = dir.join(BUILTIN_ID);
     let wanted = serde_json::from_str::<PluginMeta>(BUILTIN_META)
         .map(|meta| meta.version)
@@ -196,9 +205,10 @@ fn info(meta: PluginMeta, enabled: bool) -> PluginInfo {
 pub fn plugins_list(app: AppHandle) -> CmdResult<Vec<PluginInfo>> {
     let dir = plugins_dir(&app);
     let _ = fs::create_dir_all(&dir);
-    ensure_builtin(&dir);
+    let state = load_state(&dir);
+    ensure_builtin(&dir, &state.removed.iter().cloned().collect());
     ensure_docs(&dir);
-    let enabled = load_enabled(&dir);
+    let enabled: BTreeSet<String> = state.enabled.iter().cloned().collect();
 
     let mut list = Vec::new();
     let Ok(entries) = fs::read_dir(&dir) else {
@@ -249,13 +259,15 @@ pub fn plugin_set_enabled(app: AppHandle, id: String, enabled: bool) -> CmdResul
         return Err(AppError::new("error.pluginId"));
     }
     let dir = plugins_dir(&app);
-    let mut set = load_enabled(&dir);
+    let mut state = load_state(&dir);
+    let mut set: BTreeSet<String> = state.enabled.drain(..).collect();
     if enabled {
         set.insert(id);
     } else {
         set.remove(&id);
     }
-    save_enabled(&dir, &set).map_err(AppError::raw)?;
+    state.enabled = set.into_iter().collect();
+    save_state(&dir, &state).map_err(AppError::raw)?;
     Ok(())
 }
 
@@ -284,9 +296,13 @@ pub fn plugin_install(app: AppHandle, path: String) -> CmdResult<PluginInfo> {
     )
     .map_err(AppError::raw)?;
 
-    let mut set = load_enabled(&dir);
+    let mut state = load_state(&dir);
+    // 重新安装等于把「删过」的记录清掉。
+    state.removed.retain(|item| item != &meta.id);
+    let mut set: BTreeSet<String> = state.enabled.drain(..).collect();
     set.insert(meta.id.clone());
-    let _ = save_enabled(&dir, &set);
+    state.enabled = set.into_iter().collect();
+    let _ = save_state(&dir, &state);
 
     Ok(info(meta, true))
 }
@@ -313,10 +329,33 @@ pub fn plugin_remove(app: AppHandle, id: String) -> CmdResult<()> {
         return Err(AppError::new("error.pluginMissing"));
     }
     fs::remove_dir_all(&folder).map_err(AppError::raw)?;
-    let mut set = load_enabled(&dir);
+    let mut state = load_state(&dir);
+    let mut set: BTreeSet<String> = state.enabled.drain(..).collect();
     set.remove(&id);
-    let _ = save_enabled(&dir, &set);
+    state.enabled = set.into_iter().collect();
+    // 内置插件记一笔，下次启动不再自动释放；普通插件不需要记录。
+    if id == BUILTIN_ID && !state.removed.iter().any(|item| item == &id) {
+        state.removed.push(id);
+    }
+    let _ = save_state(&dir, &state);
     Ok(())
+}
+
+/// 把删掉的内置插件恢复回来并开启。
+#[tauri::command(async)]
+pub fn plugin_restore_builtin(app: AppHandle) -> CmdResult<PluginInfo> {
+    let dir = plugins_dir(&app);
+    let _ = fs::create_dir_all(&dir);
+    let mut state = load_state(&dir);
+    state.removed.retain(|item| item != BUILTIN_ID);
+    ensure_builtin(&dir, &BTreeSet::new());
+    let mut set: BTreeSet<String> = state.enabled.drain(..).collect();
+    set.insert(BUILTIN_ID.to_string());
+    state.enabled = set.into_iter().collect();
+    save_state(&dir, &state).map_err(AppError::raw)?;
+    let folder = dir.join(BUILTIN_ID);
+    let meta = read_meta(&folder).ok_or_else(|| AppError::new("error.pluginMissing"))?;
+    Ok(info(meta, true))
 }
 
 #[tauri::command(async)]

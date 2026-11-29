@@ -161,6 +161,30 @@ export async function activate(host) {
 | --- | --- |
 | `registerSidebarSection({ id, order, component })` | 在侧栏注册一个分组。`order` 越小越靠上（内置远程连接是 10）。 |
 
+### host.i18n
+
+语言插件用这一个方法注册语言，界面会立刻出现在 **更多 → 语言** 里：
+
+```js
+// dirwise-plugin: {"id":"lang-cs","name":"Čeština","version":"1.0.0","api":1}
+export function activate(host) {
+  host.i18n.registerLocale({
+    code: "cs",              // BCP 47 标签：2–3 个字母 + 可选子标签
+    name: "Čeština",         // 菜单里显示的名字，用该语言自己的写法
+    messages: {              // 扁平键，和 src/i18n/en.ts 的键一一对应
+      "common.close": "Zavřít",
+      "items.count": { one: "{count} položka", few: "{count} položky", other: "{count} položek" },
+    },
+  });
+}
+```
+
+- **一个插件只注册一种语言**，语言插件也只有这一个作用。
+- 英语（`en`）和简体中文（`zh-CN`）是核心语言，不能被插件覆盖，`registerLocale` 返回 `false`。
+- 语法和 `en.ts` 一致：键是扁平的点号字符串；复数写成 `{ one, few, other }`（英语是 `{ one, other }`），参数用 `{name}`，数字由宿主按该语言的规则格式化。
+- 缺的键回退到英语；插件被停用或删除后语言自动从菜单消失。
+- 本仓库的捷克语插件由 `npm run lang:pack` 从 `src/i18n/cs.ts` 生成到 `dist-lang/lang-cs.js`，单独发布在 [starfold-lang-cs](https://github.com/zuaonew-ops/starfold-lang-cs)。
+
 ### 侧栏分组组件
 
 `component` 会收到这些 props：

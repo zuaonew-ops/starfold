@@ -22,7 +22,7 @@ import { ContextMenu } from "../components/ContextMenu";
 import { Dialog } from "../components/Dialog";
 import { localizeError, parentPath } from "../fileops";
 import { formatSize } from "../format";
-import { t as translate, type Translate } from "../i18n";
+import { registerLocale, t as translate, type Translate } from "../i18n";
 import {
   assertRemoteAllowed,
   isRemotePath,
@@ -210,6 +210,11 @@ const host = {
     registerSidebarSection,
     pushModal: pushPluginModal,
     popModal: popPluginModal,
+  },
+  i18n: {
+    /** 语言插件：一个插件只注册一种语言（code + 该语言自己的名字 + 扁平字典）。
+     *  核心的英语和简体中文不能被覆盖；返回 false 表示没有接受。 */
+    registerLocale,
   },
 };
 

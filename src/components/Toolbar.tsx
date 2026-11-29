@@ -19,7 +19,13 @@ import {
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { ShareWindows } from "./icons/ShareWindows";
 import type { CommandId, Command, Commands } from "../commands";
-import { useT, type MessageKey } from "../i18n";
+import {
+  useAvailableLocales,
+  useLanguageSetting,
+  useT,
+  languageSetting,
+  type MessageKey,
+} from "../i18n";
 import type { ViewMode } from "../types";
 import { UPDATES_ENABLED } from "../lib/updates";
 
@@ -199,6 +205,9 @@ export function Toolbar({
   onNotice,
 }: ToolbarProps) {
   const t = useT();
+  // 语言菜单：核心英语/简体中文 + 每个已装语言插件注册的语言。
+  const language = useLanguageSetting();
+  const locales = useAvailableLocales();
   // Otevřené může být jen jedno menu. Pozice se bere z rámečku tlačítka.
   const [menu, setMenu] = useState<{ kind: ToolbarMenu; x: number; y: number } | null>(null);
   const newButtonRef = useRef<HTMLButtonElement>(null);
@@ -330,10 +339,18 @@ export function Toolbar({
       type: "submenu",
       label: t("language.menu"),
       items: [
-        item("languageSystem", t("language.system")),
-        item("languageEnglish", t("language.english")),
-        item("languageCzech", t("language.czech")),
-        item("languageChinese", t("language.chinese")),
+        {
+          type: "item",
+          label: t("language.system"),
+          checked: language === "system",
+          onSelect: () => void languageSetting.set("system"),
+        },
+        ...locales.map((info) => ({
+          type: "item" as const,
+          label: info.name,
+          checked: language === info.code,
+          onSelect: () => void languageSetting.set(info.code),
+        })),
       ],
     },
     { type: "separator" },

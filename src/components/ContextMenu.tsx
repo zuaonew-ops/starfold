@@ -215,33 +215,42 @@ function SubmenuRow({
   onHover,
   onDone,
 }: SubmenuRowProps) {
+  const rowRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [shiftUp, setShiftUp] = useState(0);
+  // 主菜单为了超高时可滚动套了一层 overflow 容器，绝对定位的子菜单会被它
+  // 剪掉；子菜单因此挂到 body（createPortal），用 fixed 定位贴着这一行放。
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   // Vnořené podmenu (jen myší, najetím) — otevřené je nejvýš jedno. Po
   // zavření tohohle podmenu se zapomene, jinak by se příště otevřelo samo.
   const [openChild, setOpenChild] = useState<number | null>(null);
   useEffect(() => {
-    if (!open) setOpenChild(null);
+    if (!open) {
+      setOpenChild(null);
+      setPlace(null);
+    }
   }, [open]);
-  // Druhá úroveň se vyklápí podle vlastního místa: u pravého okraje doleva.
-  const [childFlip, setChildFlip] = useState(flip);
-  useLayoutEffect(() => {
-    if (!open || !panelRef.current) return;
-    const rect = panelRef.current.getBoundingClientRect();
-    setChildFlip(flip || rect.right + SUBMENU_WIDTH + MARGIN > window.innerWidth);
-  }, [open, flip]);
 
-  // U spodního okraje okna by podmenu přeteklo — posune se nahoru dovnitř.
+  // 先渲染到屏幕外量高度，再决定位置：右边缘不够就翻到左侧，上下夹在窗口内。
   useLayoutEffect(() => {
-    if (!open || !panelRef.current) return;
-    const rect = panelRef.current.getBoundingClientRect();
-    const overflow = rect.bottom + shiftUp - (window.innerHeight - MARGIN);
-    setShiftUp(overflow > 0 ? overflow : 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!open) return;
+    const row = rowRef.current;
+    const panel = panelRef.current;
+    if (!row || !panel) return;
+    const anchor = row.getBoundingClientRect();
+    const height = panel.offsetHeight;
+    const left =
+      anchor.right + SUBMENU_WIDTH + MARGIN > window.innerWidth
+        ? anchor.left - SUBMENU_WIDTH
+        : anchor.right;
+    const top = Math.min(
+      Math.max(MARGIN, anchor.top - 5),
+      Math.max(MARGIN, window.innerHeight - height - MARGIN),
+    );
+    setPlace({ left, top });
   }, [open]);
 
   return (
-    <div className="relative" onMouseEnter={disabled ? undefined : onHover}>
+    <div ref={rowRef} className="relative" onMouseEnter={disabled ? undefined : onHover}>
       <div
         className={`fw-menu-item ${!disabled && (open || highlighted) ? "is-highlighted" : ""} ${
           disabled ? "opacity-40" : ""
@@ -251,14 +260,22 @@ function SubmenuRow({
         <ChevronRight size={13} strokeWidth={2} className="fw-menu-shortcut shrink-0" />
       </div>
 
-      {open && !disabled && (
+      {open && !disabled &&
+        createPortal(
         <div
           ref={panelRef}
-          className="fw-popover absolute z-10 rounded-[8px] p-1"
+          data-fw-submenu=""
+          className="fw-popover fixed rounded-[8px] p-1"
           style={{
-            top: -5 - shiftUp,
-            [flip ? "right" : "left"]: "100%",
+            left: place?.left ?? -9999,
+            top: place?.top ?? -9999,
             width: SUBMENU_WIDTH,
+            zIndex: 70,
+            visibility: place ? "visible" : "hidden",
+            // 和主菜单一样：比窗口高时自己滚动，不再溢出到窗口外。
+            maxHeight: `calc(100vh - ${MARGIN * 2}px)`,
+            overflowY: "auto",
+            overscrollBehavior: "contain",
           }}
         >
           {items.map((entry, index) =>
@@ -269,7 +286,7 @@ function SubmenuRow({
                 key={entry.label}
                 label={entry.label}
                 items={entry.items}
-                flip={childFlip}
+                flip={flip}
                 open={openChild === index}
                 onHover={() => setOpenChild(index)}
                 onDone={onDone}
@@ -278,7 +295,8 @@ function SubmenuRow({
               <ActionRow key={entry.label} item={entry} onDone={onDone} onHover={() => setOpenChild(null)} />
             ),
           )}
-        </div>
+        </div>,
+          document.body,
       )}
     </div>
   );
@@ -324,6 +342,13 @@ export function ContextMenu({ x, y, items: given, onClose, triggerSelector }: Co
     setExpanded(null);
   }, [x, y]);
 
+  // 键盘在菜单里移动时，高亮项始终滚到可见区域（菜单超高会内部滚动）。
+  useEffect(() => {
+    if (cursor < 0) return;
+    const row = menuRef.current?.children[cursor];
+    if (row instanceof HTMLElement) row.scrollIntoView({ block: "nearest" });
+  }, [cursor]);
+
   // Po vykreslení se menu posune dovnitř okna, kdyby přetékalo.
   useLayoutEffect(() => {
     const menu = menuRef.current;
@@ -343,6 +368,8 @@ export function ContextMenu({ x, y, items: given, onClose, triggerSelector }: Co
     function onPointerDown(event: MouseEvent) {
       const target = event.target as Element | null;
       if (menuRef.current?.contains(target)) return;
+      // 子菜单是 portal，不在 menuRef 里；点它不算「点外面」。
+      if (target?.closest?.("[data-fw-submenu]")) return;
       if (triggerSelector && target?.closest?.(triggerSelector)) return;
       requestClose();
     }
@@ -443,6 +470,11 @@ export function ContextMenu({ x, y, items: given, onClose, triggerSelector }: Co
         left: position.left,
         top: position.top,
         minWidth: 200,
+        // 菜单不可能比窗口更高：超出的部分在菜单里滚动，否则底部会被
+        // 窗口边缘裁掉（长菜单曾经只能看到上半截）。
+        maxHeight: `calc(100vh - ${MARGIN * 2}px)`,
+        overflowY: "auto",
+        overscrollBehavior: "contain",
       }}
     >
       {items.map((item, index) => {

@@ -67,8 +67,11 @@ export type TransparencyStrength = "subtle" | "medium" | "strong";
 export const TRANSPARENCY_STRENGTHS: readonly TransparencyStrength[] = ["subtle", "medium", "strong"];
 
 
-/** Jazyk UI: podle systému, nebo napevno (viz i18n/index.ts). */
-export type LanguagePreference = "system" | "en" | "cs" | "zh-CN";
+/** Jazyk UI: podle systému, nebo konkrétní kód (核心 + 语言插件注册的代码)。 */
+export type LanguagePreference = "system" | "en" | "zh-CN" | (string & {});
+
+/** Kód jazyka, který se smí uložit: 2–3 písmena + volitelné podznačky. */
+export const LANGUAGE_TAG = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
 
 /** Terminál pro „Otevřít v Terminálu": auto = Windows Terminal, jinak PowerShell. */
 /** `pwsh` = PowerShell 7, `powershell` = Windows PowerShell 5.1. */
@@ -433,7 +436,10 @@ export function init(): Promise<void> {
       motion: motion === "on" || motion === "off" ? motion : "system",
       extensionMode: extensionMode === "always" || extensionMode === "never" ? extensionMode : "windows",
       iconSize: ICON_VIEW_SIZES.find((size) => size === iconSize) ?? "medium",
-      language: language === "en" || language === "cs" || language === "zh-CN" ? language : "system",
+      language:
+        typeof language === "string" && (language === "system" || LANGUAGE_TAG.test(language))
+          ? language
+          : "system",
       // Bez klíče v souboru (verze do 1.3 ukládaly jen do localStorage)
       // platí zrcadlo — uživatel o zvolený tmavý režim nepřijde.
       theme: theme === "light" || theme === "dark" || theme === "system" ? theme : readThemeMirror(),

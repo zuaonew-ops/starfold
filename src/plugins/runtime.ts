@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
+import { clearPluginLocales } from "../i18n";
 import { clearSidebarSections, type DirwiseHost } from "./host";
 
 /** Jeden nainstalovaný plugin — odpovídá PluginInfo v src-tauri/src/plugins.rs. */
@@ -53,6 +54,8 @@ export async function listPlugins(): Promise<PluginInfo[]> {
  */
 export async function reloadPlugins(): Promise<void> {
   clearSidebarSections();
+  // 语言插件卸载后不能还把语言留在菜单里。
+  clearPluginLocales();
   errors = [];
   try {
     const list = await listPlugins();

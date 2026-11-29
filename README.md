@@ -6,7 +6,7 @@
 
 **A fast, keyboard-friendly file manager for Windows — column view, tabs, split view, instant preview and Ctrl+K.**
 
-**English** · [Čeština](README.cs.md) · [Releases](https://github.com/zuaonew-ops/starfold/releases) · [Issues](https://github.com/zuaonew-ops/starfold/issues) · [Privacy](PRIVACY.md)
+**English** · [简体中文](README.zh-CN.md) · [Čeština](README.cs.md) · [Releases](https://github.com/zuaonew-ops/starfold/releases) · [Issues](https://github.com/zuaonew-ops/starfold/issues) · [Privacy](PRIVACY.md)
 
 [![Latest release](https://img.shields.io/github/v/release/zuaonew-ops/starfold)](https://github.com/zuaonew-ops/starfold/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/zuaonew-ops/starfold/total)](https://github.com/zuaonew-ops/starfold/releases)
@@ -43,7 +43,7 @@ Starfold is a free, open-source file manager for Windows 10/11 with column view,
 - **Icon size** – small, medium or large icons in Icons view (More → View → Icon Size, or `Ctrl` + mouse wheel); the selected item shows more of a long name.
 - **Tabs** – rounded chips, each with its own history, view, sorting and selection; drag to reorder, drop files on a tab to move them there.
 - **File extensions like File Explorer** – shortcuts (.lnk, .url) never show one, other files follow Windows’ “Hide extensions for known file types”, or choose Always / Never in More → View → File Extensions. Renaming keeps a hidden extension.
-- **Light and dark mode** following Windows, or set it in More → Appearance. English, Czech and Simplified Chinese UI.
+- **Light and dark mode** following Windows, or set it in More → Appearance. English and Simplified Chinese ship in the app; every other language is a plugin, one language per plugin (Czech is [one of them](https://github.com/zuaonew-ops/starfold-lang-cs)).
 
 ### Power tools
 
@@ -253,7 +253,7 @@ npm run tauri build   # build the installer → src-tauri/target/release/bundle/
 
 ## Contributing
 
-Bug reports and pull requests are welcome in [Issues](https://github.com/zuaonew-ops/starfold/issues). Before a PR, run `npm run build` and, in `src-tauri`, `cargo clippy -- -D warnings` and `cargo test`. UI texts go through the translation files in `src/i18n/` (English, Czech and Simplified Chinese). Security issues: see [SECURITY.md](SECURITY.md).
+Bug reports and pull requests are welcome in [Issues](https://github.com/zuaonew-ops/starfold/issues). Before a PR, run `npm run build` and, in `src-tauri`, `cargo clippy -- -D warnings` and `cargo test`. UI texts live in `src/i18n/` for the two core languages (English, Simplified Chinese); other languages are plugins — see [starfold-lang-cs](https://github.com/zuaonew-ops/starfold-lang-cs) and [docs/plugins.md](docs/plugins.md). Security issues: see [SECURITY.md](SECURITY.md).
 
 Starfold is developed with the help of AI (Claude Code). The author directs the design, tests and reviews every release.
 

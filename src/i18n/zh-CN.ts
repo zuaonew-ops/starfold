@@ -1,11 +1,11 @@
 /**
- * 简体中文。键与 cs.ts 一致；中文没有复数变化，复数条目只用 other。
+ * 简体中文。键与 en.ts 一致；中文没有复数变化，复数条目只用 other。
  * 参数 {name} 由 t() 替换；数字按 zh-CN 格式化。
  */
-import type { cs } from "./cs";
+import type { en } from "./en";
 
 type ZhPlural = { other: string };
-type Dictionary = { [K in keyof typeof cs]: (typeof cs)[K] extends string ? string : ZhPlural };
+type Dictionary = { [K in keyof typeof en]: (typeof en)[K] extends string ? string : ZhPlural };
 
 export const zhCN = {
   "common.close": "关闭",
@@ -292,6 +292,9 @@ export const zhCN = {
   },
   "confirm.removeTagConfirm": "移除",
   "toast.cancelled": "操作已取消",
+  "toast.updateNone": "已是最新版本",
+  "toast.updateAvailable": "发现新版本 {version}",
+  "toast.updateFailed": "检查更新失败，请稍后再试",
   "toast.skippedLinks": {
     other: "跳过了 {count} 个链接（符号链接和联接）。",
   },
@@ -643,6 +646,9 @@ export const zhCN = {
   "plugins.disable": "停用",
   "plugins.remove": "删除",
   "plugins.confirmRemove": "确认删除",
+  "plugins.confirmRemoveBuiltin": "内置插件删除后不再自动恢复，确定删除？",
+  "plugins.restoreBuiltin": "恢复内置插件",
+  "plugins.restored": "内置插件已恢复。",
   "plugins.saved": "插件设置已保存。",
   "plugins.installed": "插件已安装。",
   "plugins.removed": "插件已删除。",

@@ -326,6 +326,9 @@ export const cs = {
 
   /* --------------------------------- hlášky ----------------------------------- */
   "toast.cancelled": "Operace byla zrušena",
+  "toast.updateNone": "Máš nejnovější verzi",
+  "toast.updateAvailable": "K dispozici je verze {version}",
+  "toast.updateFailed": "Kontrola aktualizací se nepovedla. Zkus to později.",
   "toast.skippedLinks": {
     one: "Přeskočen {count} odkaz (symlinky a junctions).",
     few: "Přeskočeny {count} odkazy (symlinky a junctions).",
@@ -707,6 +710,9 @@ export const cs = {
   "plugins.disable": "Vypnout",
   "plugins.remove": "Odebrat",
   "plugins.confirmRemove": "Opravdu",
+  "plugins.confirmRemoveBuiltin": "Vestavěný plugin se už sám neobnoví. Opravdu odebrat?",
+  "plugins.restoreBuiltin": "Obnovit vestavěný plugin",
+  "plugins.restored": "Vestavěný plugin obnoven.",
   "plugins.saved": "Nastavení pluginů uloženo.",
   "plugins.installed": "Plugin nainstalován.",
   "plugins.removed": "Plugin odebrán.",

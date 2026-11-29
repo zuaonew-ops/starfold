@@ -1,10 +1,8 @@
-import type { cs } from "./cs";
+/** 英语是核心语言的键模板：zh-CN 与语言插件都以它为基准；
+ *  缺键或多键会直接让编译失败。 */
 
 /** Plurál v angličtině: one = 1, other = všechno ostatní (Intl.PluralRules("en")). */
-type EnPlural = { one?: string; other: string };
-
-/** Každý klíč z cs.ts — chybějící nebo navíc shodí build; plurál zůstává plurálem. */
-type Dictionary = { [K in keyof typeof cs]: (typeof cs)[K] extends string ? string : EnPlural };
+export type EnPlural = { one?: string; other: string };
 
 export const en = {
   /* ---------------------------------- common ---------------------------------- */
@@ -308,6 +306,9 @@ export const en = {
 
   /* ---------------------------------- toasts ---------------------------------- */
   "toast.cancelled": "The operation was cancelled",
+  "toast.updateNone": "You're up to date",
+  "toast.updateAvailable": "Version {version} is available",
+  "toast.updateFailed": "Couldn't check for updates. Try again later.",
   "toast.skippedLinks": {
     one: "Skipped {count} link (symlinks and junctions).",
     other: "Skipped {count} links (symlinks and junctions).",
@@ -684,6 +685,9 @@ export const en = {
   "plugins.disable": "Disable",
   "plugins.remove": "Remove",
   "plugins.confirmRemove": "Confirm",
+  "plugins.confirmRemoveBuiltin": "This built-in plugin will not come back on its own. Remove it?",
+  "plugins.restoreBuiltin": "Restore built-in plugin",
+  "plugins.restored": "Built-in plugin restored.",
   "plugins.saved": "Plugin settings saved.",
   "plugins.installed": "Plugin installed.",
   "plugins.removed": "Plugin removed.",
@@ -715,4 +719,4 @@ export const en = {
   "defaultManager.unmanaged": "No previous handler is saved yet; making Starfold the default will back it up.",
   "defaultManager.exe": "Program",
   "defaultManager.error": "Couldn't change the default file manager.",
-} satisfies Dictionary;
+};

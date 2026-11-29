@@ -731,7 +731,8 @@ export default function App() {
       alive = false;
     };
   }, [ready, updates.check]);
-  const updateBarShown = update !== null && updates.check;
+  // Ruční kontrola z menu ukáže proužek i tehdy, když je automatická vypnutá.
+  const updateBarShown = update !== null;
 
   // Průhlednost za běhu: menu, paleta, změna Efektů průhlednosti ve Windows
   // (chytí ji návrat do okna). Hlídá se jen se zapnutou volbou.
@@ -2905,7 +2906,6 @@ export default function App() {
       themeSystem: { run: () => changeTheme("system"), checked: themePreference === "system" },
       languageSystem: { run: () => void languageSetting.set("system"), checked: language === "system" },
       languageEnglish: { run: () => void languageSetting.set("en"), checked: language === "en" },
-      languageCzech: { run: () => void languageSetting.set("cs"), checked: language === "cs" },
       languageChinese: { run: () => void languageSetting.set("zh-CN"), checked: language === "zh-CN" },
       extensionsWindows: {
         run: () => void storage.setExtensionMode("windows"),
@@ -3033,7 +3033,20 @@ export default function App() {
         },
         enabled: currentDir !== null,
       },
-      checkUpdates: { run: () => void storage.setUpdates({ check: !updates.check }), checked: updates.check },
+      checkUpdates: {
+        run: () => {
+          void checkForUpdate(true)
+            .then((found) => {
+              if (found === null) {
+                showInfo(t("toast.updateNone"));
+                return;
+              }
+              setUpdate(found);
+              showInfo(t("toast.updateAvailable", { version: found.version }));
+            })
+            .catch(() => showInfo(t("toast.updateFailed")));
+        },
+      },
       about: { run: () => setAboutOpen(true) },
     },
     t,
