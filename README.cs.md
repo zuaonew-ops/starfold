@@ -250,6 +250,8 @@ npm run tauri dev     # vývojový režim
 npm run tauri build   # instalátor → src-tauri/target/release/bundle/nsis/
 ```
 
+Před každým vydáním spusť `npm run version:patch`. Zvýší verzi v `package.json`, `package-lock.json`, `src-tauri/Cargo.toml` a `Cargo.lock` najednou, takže nainstalovaná kopie vždy uvidí novější verzi. Build s aktualizacemi čte `TAURI_SIGNING_PRIVATE_KEY` (obsah klíče) a `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; `npm run make:latest` pak vedle podepsaného instalátoru vytvoří manifest `latest.json`.
+
 ## Přispívání
 
 Chyby a pull requesty vítány v [Issues](https://github.com/zuaonew-ops/starfold/issues). Před PR spusť `npm run build` a v `src-tauri` `cargo clippy -- -D warnings` a `cargo test`. Texty UI jsou v `src/i18n/` pro dva základní jazyky (angličtina, zjednodušená čínština); ostatní jazyky jsou pluginy — viz [starfold-lang-cs](https://github.com/zuaonew-ops/starfold-lang-cs) a [docs/plugins.md](docs/plugins.md). Bezpečnostní problémy: viz [SECURITY.md](SECURITY.md).

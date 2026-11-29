@@ -2,7 +2,7 @@
   "name": "starfold",
   "productName": "Starfold",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A fast, keyboard-friendly file manager for Windows",
   "author": "Arcly Studio",
   "license": "MIT",
@@ -20,6 +20,8 @@
     "plugins": "vite build --config vite.plugins.config.mjs",
     "preview": "vite preview",
     "tauri": "tauri",
+    "version:show": "node scripts/version.mjs show",
+    "version:patch": "node scripts/version.mjs patch",
     "build:zh": "tauri build --config src-tauri/tauri.zh.conf.json"
   },
   "dependencies": {

@@ -2,6 +2,14 @@
 
 Notable changes in each Starfold release (releases up to 1.5.2 came out as Dirwise, the upstream project this fork is based on). Installers are on the [Releases](https://github.com/zuaonew-ops/starfold/releases) page.
 
+## [1.0.1](https://github.com/zuaonew-ops/starfold/releases/tag/v1.0.1) – 2026-11-30
+
+- **In-app updates** – the update bar downloads the signed installer inside Starfold, shows download progress, installs it over the current copy and restarts; settings and plugins are kept. Use More → Check for Updates to check at any time.
+- **Four-pane layout** – switch between one, two and four panes from the toolbar or with Ctrl+Shift+D; the choice is remembered across tabs and restarts.
+- **Toolbar search opens the command palette** – click the search field, press Ctrl+K or Ctrl+F, and type a folder, action or tag; Ctrl+Enter searches files in the current folder.
+- **Languages as plugins** – every language other than English and Simplified Chinese is a removable plugin, and built-in plugins can be removed and restored.
+- **Versioning** – npm run version:patch keeps package.json, package-lock.json, Cargo.toml and Cargo.lock in step before a release build.
+
 ## [1.0.0](https://github.com/zuaonew-ops/starfold/releases/tag/v1.0.0) – 2026-11-29
 
 - **Remote devices** – open a PC on another computer inside the main window, with the same tabs, columns, search, preview and file operations as a local disk. Every Starfold connects outbound to a relay server (no port forwarding); enter the relay address (plain `ip` or `ip:port`, the default relay port 10499 is filled in), press **Get devices**, and click a PC. The sidebar keeps the connected PCs, an arrow expands their drives, and a right-click **Access scope** limits this client to all drives or one folder. The relay address is blank by default. The relay has no per-user accounts and adds no encryption, so use only a relay you control or a trusted network; see the security note in the README.

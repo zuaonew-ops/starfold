@@ -251,6 +251,8 @@ npm run tauri dev     # run in development mode
 npm run tauri build   # build the installer → src-tauri/target/release/bundle/nsis/
 ```
 
+Before every release build, run `npm run version:patch`. It updates the version in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml` and `Cargo.lock` together, so an installed copy always sees a newer version. An updater-enabled build reads `TAURI_SIGNING_PRIVATE_KEY` (the key contents) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; `npm run make:latest` then writes the `latest.json` manifest next to the signed installer.
+
 ## Contributing
 
 Bug reports and pull requests are welcome in [Issues](https://github.com/zuaonew-ops/starfold/issues). Before a PR, run `npm run build` and, in `src-tauri`, `cargo clippy -- -D warnings` and `cargo test`. UI texts live in `src/i18n/` for the two core languages (English, Simplified Chinese); other languages are plugins — see [starfold-lang-cs](https://github.com/zuaonew-ops/starfold-lang-cs) and [docs/plugins.md](docs/plugins.md). Security issues: see [SECURITY.md](SECURITY.md).

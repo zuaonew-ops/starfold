@@ -198,7 +198,7 @@ Starfold 是一个免费、开源的 Windows 10/11 文件管理器：分栏视�
 
 ## 隐私
 
-Starfold 会发起三类网络请求。它每天最多一次向 GitHub API（api.github.com/repos/zuaonew-ops/starfold/releases/latest）询问是否有新版本，有就显示一条带发布页链接的小横条；可在更多 → 检查更新里关掉。打开**远程访问**时，Starfold 运行一个本地 HTTP 服务，你授权的浏览器可以读取和修改你共享的文件夹；停止服务或退出 Starfold 时服务停止。打开**远程设备**时，Starfold 保持一条到你填的中转地址的出站 WebSocket，中转承载同样的文件流量和设备令牌；没有默认中转，没填地址并启用前不会发送任何东西，你填的中转密码（如果有）保存在应用的本地设置里。不会向我们或任何第三方上传任何东西，也不收集遥测。完整[隐私政策](PRIVACY.md)。
+Starfold 会发起三类网络请求。它每天最多一次向 GitHub API（api.github.com/repos/zuaonew-ops/starfold/releases/latest）询问是否有新版本，有就显示一条带“更新”按钮的小横条，点击后在软件内下载并安装新版、保留设置并自动重启；也可在更多 → 检查更新里手动检查。打开**远程访问**时，Starfold 运行一个本地 HTTP 服务，你授权的浏览器可以读取和修改你共享的文件夹；停止服务或退出 Starfold 时服务停止。打开**远程设备**时，Starfold 保持一条到你填的中转地址的出站 WebSocket，中转承载同样的文件流量和设备令牌；没有默认中转，没填地址并启用前不会发送任何东西，你填的中转密码（如果有）保存在应用的本地设置里。不会向我们或任何第三方上传任何东西，也不收集遥测。完整[隐私政策](PRIVACY.md)。
 
 ## 从源码构建
 
@@ -209,6 +209,8 @@ npm install
 npm run tauri dev     # 开发模式运行
 npm run tauri build   # 构建安装包 → src-tauri/target/release/bundle/nsis/
 ```
+
+每次发版构建前先跑 `npm run version:patch`：它会把 `package.json`、`package-lock.json`、`src-tauri/Cargo.toml` 和 `Cargo.lock` 里的版本号一起加一，已安装的旧版才会认为有新版本。带自动更新的构建需要设置 `TAURI_SIGNING_PRIVATE_KEY`（私钥内容）和 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`，再用 `npm run make:latest` 在签名安装包旁生成 `latest.json`。
 
 ## 参与
 
