@@ -69,6 +69,39 @@ Everything below is third-party open source used to build and ship Starfold, wit
 | [nginx](https://nginx.org) | BSD-2-Clause | TLS termination and reverse proxy for `/relay/`, `/d/` and `/share/` |
 | [systemd](https://systemd.io) | LGPL-2.1-or-later | service units |
 
+## GitHub handles of the projects used
+
+Where a project is maintained by an organisation on GitHub, its handle is listed here so it is easy to find and star the work Starfold is built on:
+
+- Tauri, `tauri-plugin-store`, `tauri-plugin-clipboard-manager`, `tauri-build` — [@tauri-apps](https://github.com/tauri-apps)
+- React, React DOM — [@facebook](https://github.com/facebook)
+- TypeScript — [@microsoft](https://github.com/microsoft/TypeScript)
+- Vite — [@vitejs](https://github.com/vitejs)
+- Tailwind CSS — [@tailwindlabs](https://github.com/tailwindlabs)
+- lucide icons — [@lucide-icons](https://github.com/lucide-icons)
+- TanStack Virtual — [@TanStack](https://github.com/TanStack)
+- marked — [@markedjs](https://github.com/markedjs)
+- DOMPurify — [@cure53](https://github.com/cure53)
+- Inter typeface — [@rsms](https://github.com/rsms/inter); Fontsource — [@fontsource](https://github.com/fontsource)
+- opentype.js — [@opentypejs](https://github.com/opentypejs)
+- tokio, axum, tokio-util — [@tokio-rs](https://github.com/tokio-rs)
+- serde, serde_json — [@serde-rs](https://github.com/serde-rs)
+- reqwest — [@seanmonstar](https://github.com/seanmonstar)
+- tokio-tungstenite — [@snapview](https://github.com/snapview)
+- http-body-util — [@hyperium](https://github.com/hyperium)
+- futures-util — [@rust-lang](https://github.com/rust-lang/futures-rs)
+- notify — [@notify-rs](https://github.com/notify-rs)
+- walkdir — [@BurntSushi](https://github.com/BurntSushi)
+- trash-rs — [@Byron](https://github.com/Byron)
+- encoding_rs, chardetng — [@hsivonen](https://github.com/hsivonen)
+- windows-rs, WebView2 — [@microsoft](https://github.com/microsoft)
+- webview2-rs — [@wravery](https://github.com/wravery)
+- NSIS installer — [@kichik](https://github.com/kichik/nsis)
+- websockets (Python) — [@python-websockets](https://github.com/python-websockets)
+- Dirwise, the upstream this fork is based on — [@arcly-studio](https://github.com/arcly-studio)
+
+These are links, not `@` notifications: nobody gets pinged by this file.
+
 ## Attribution notes
 
 - Starfold is not affiliated with Arcly Studio. Dirwise's MIT licence and copyright notice are kept in [LICENSE](LICENSE) and apply to the parts inherited from it.
