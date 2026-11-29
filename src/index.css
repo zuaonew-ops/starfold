@@ -1139,75 +1139,83 @@ body {
   outline-offset: -2px;
 }
 
-/* Pole hledání: 28 px, zaoblení 7 px, při fokusu 180 → 260 px a tenký
-   prstenec akcentu. Šířka se neanimuje (layout v každém snímku) — pole má
-   v toolbaru pevné místo 260 px a roste jen jeho podklad (scaleX od pravé
-   hrany) a obsah, který se posune doleva (translateX). */
+/* Hledání je vstup do palety příkazů (Ctrl+K / Ctrl+F), ne pole pro psaní.
+   Vypadá jako dřívější pole: 28 px, zaoblení 7 px, 260 px široké; místo
+   kurzoru v něm sedí tlačítko s lupou, popiskem a zkratkou. */
 .fw-search {
-  /* 180 / 260 px: podklad v klidu, obsah posunutý o rozdíl. */
-  --search-rest-scale: 0.6923;
-  --search-shift: 80px;
   position: relative;
   height: 28px;
   width: 260px;
-  overflow: hidden;
 }
 
-.fw-search-bg {
-  position: absolute;
-  inset: 0;
-  border-radius: 7px;
-  background-color: var(--hover);
-  transform-origin: right center;
-  transform: scaleX(var(--search-rest-scale));
-  transition: transform var(--dur-enter) var(--ease-out);
-}
-
-/* Prstenec fokusu zvlášť, aby se jen rozsvítil (opacity). */
-.fw-search-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    inset 0 0 0 1px var(--focus-ring),
-    0 0 0 1px var(--focus-ring);
-  opacity: 0;
-  transition: opacity var(--dur-slow) var(--ease-out);
-}
-
-.fw-search-content {
-  position: relative;
+.fw-search-trigger {
   display: flex;
+  width: 100%;
   height: 100%;
   align-items: center;
   gap: 6px;
-  padding: 0 28px 0 10px;
-  transform: translateX(var(--search-shift));
-  transition: transform var(--dur-enter) var(--ease-out);
+  padding: 0 10px;
+  border-radius: 7px;
+  background-color: var(--hover);
+  text-align: left;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
-.fw-search:focus-within .fw-search-bg,
-.fw-search:focus-within .fw-search-content {
-  transform: none;
+.fw-search-trigger:hover {
+  background-color: var(--tab-active);
 }
 
-.fw-search:focus-within .fw-search-bg::after {
-  opacity: 1;
+.fw-search-trigger:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }
 
-/* V klidu je pravých 80 px obsahu za hranou — text nesmí zajet pod křížek.
-   Mění se jen při fokusu (jeden layout), ne v každém snímku. */
-.fw-search:not(:focus-within) .fw-search-content {
-  padding-right: calc(28px + var(--search-shift));
+/* Rozepsaný dotaz (výsledky hledání) — křížek potřebuje místo vpravo. */
+.fw-search.has-query .fw-search-trigger {
+  padding-right: 28px;
 }
 
-/* Křížek stojí u pravé hrany, mimo posouvaný obsah — vidět je i v klidu. */
+.fw-search-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fw-search.has-query .fw-search-label {
+  color: var(--text-primary);
+}
+
+.fw-search-kbd {
+  flex-shrink: 0;
+  padding: 1px 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* Křížek stojí u pravé hrany, nad tlačítkem palety. */
 .fw-search-clear {
   position: absolute;
   top: 50%;
-  right: 10px;
+  right: 7px;
+  display: flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
   translate: 0 -50%;
+}
+
+.fw-search-clear:hover {
+  background-color: var(--hover);
 }
 
 /* Toolbar jako macOS: průsvitný s rozmazaným a sytějším pozadím. */
@@ -1243,12 +1251,14 @@ body {
 }
 
 /* Toolbar nesmí přetéct (úzké okno, široký sidebar, škálování): hledání se
-   nejdřív zúží (200 px, v klidu 140), pak schová do ikony lupy. */
+   nejdřív zúží, pak z něj zůstane jen ikona lupy. */
 @container toolbar (max-width: 760px) {
   .fw-search {
-    --search-rest-scale: 0.7;
-    --search-shift: 60px;
     width: 200px;
+  }
+
+  .fw-search-kbd {
+    display: none;
   }
 }
 
@@ -1257,33 +1267,20 @@ body {
     gap: 8px;
   }
 
-  /* Ikona: pole 28 px, podklad čtvereček, text schovaný. Klik do něj (nebo
-     rozepsaný dotaz) ho rozbalí na 220 px a nástroje mezi názvem a hledáním
-     se mezitím schovají — nic se nepřekrývá. Bez animace šířky. */
-  .fw-search {
-    --search-rest-scale: 1;
-    --search-shift: 0px;
+  .fw-search,
+  .fw-search.has-query {
     width: 28px;
   }
 
-  /* Lupa 16 px uprostřed tlačítka 28 px: (28 − 16) / 2. */
-  .fw-search .fw-search-content {
-    padding: 0 0 0 6px;
+  .fw-search-trigger,
+  .fw-search.has-query .fw-search-trigger {
+    justify-content: center;
+    padding: 0;
   }
 
-  .fw-search:not(:focus-within):not(:has(input:not(:placeholder-shown))) :is(input, .fw-search-clear) {
-    opacity: 0;
-  }
-
-  .fw-search:is(:focus-within, :has(input:not(:placeholder-shown))) {
-    width: 220px;
-  }
-
-  .fw-search:is(:focus-within, :has(input:not(:placeholder-shown))) .fw-search-content {
-    padding: 0 28px 0 10px;
-  }
-
-  .fw-toolbar:has(.fw-search:is(:focus-within, :has(input:not(:placeholder-shown)))) .fw-toolbar-tools {
+  .fw-search-label,
+  .fw-search-kbd,
+  .fw-search-clear {
     display: none;
   }
 }
@@ -1347,6 +1344,19 @@ body {
   background-color: var(--accent);
 }
 
+/* Mřížka 2×2: čtyři panely oddělené 1 px linkou z barvy rámečku. */
+.fw-panels[data-layout="quad"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  background-color: var(--border);
+}
+
+.fw-panels[data-layout="quad"] > .fw-panel {
+  background-color: var(--bg-main);
+}
+
 /* Nenápadný proužek nad status barem: je k dispozici nová verze. */
 .fw-update-bar {
   display: flex;
@@ -1369,6 +1379,40 @@ body {
 
 .fw-update-link:hover {
   text-decoration: underline;
+}
+
+/* Průběh stahování aktualizace v proužku; šířku určuje inline styl. */
+.fw-update-progress {
+  position: relative;
+  flex-shrink: 0;
+  width: 120px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--border);
+}
+
+.fw-update-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--accent);
+  transition: width var(--dur-fade) linear;
+}
+
+.fw-update-progress[data-indeterminate="true"] > span {
+  width: 40%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fw-update-progress[data-indeterminate="true"] > span {
+    animation: fw-update-indeterminate 1.1s ease-in-out infinite;
+  }
+}
+
+@keyframes fw-update-indeterminate {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(350%); }
 }
 
 /* Lišta záložek pod toolbarem, vždy vidět — záložky jsou samostatné zaoblené
@@ -1585,6 +1629,14 @@ body {
   justify-content: center;
   /* Stejná barva jako ostatní ikony toolbaru; vybraný segment ukazuje podklad. */
   color: var(--text-primary);
+}
+
+/* Úzké okno zobrazuje jen aktivní panel, takže volba 1/2/4 sloupců nemá co
+   dělat — a tři segmenty navíc by tam vytlačily ostatní nástroje. */
+@media (max-width: 999px) {
+  .fw-layout-segmented {
+    display: none;
+  }
 }
 
 /* Hlášky nad status barem (position: fixed — nic neodsouvají). Přijede

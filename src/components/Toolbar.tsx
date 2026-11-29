@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AppWindow,
+  ArrowUp,
   ChevronLeft,
   ChevronRight,
   Columns2,
   Columns3,
+  Grid2x2,
   LayoutGrid,
   List,
   MoreHorizontal,
   Plus,
   Search,
   SlidersHorizontal,
+  Square,
   Tag,
   XCircle,
   type LucideIcon,
@@ -137,6 +140,46 @@ function ViewSwitcher({ mode, onChange }: { mode: ViewMode; onChange: (mode: Vie
   );
 }
 
+type SplitMode = "off" | "two" | "four";
+
+/** Pořadí přímého přepínače rozložení: jeden panel, dvojice, mřížka 2×2. */
+const LAYOUT_SEGMENTS: { mode: SplitMode; label: MessageKey; Icon: LucideIcon }[] = [
+  { mode: "off", label: "split.single", Icon: Square },
+  { mode: "two", label: "split.two", Icon: Columns2 },
+  { mode: "four", label: "split.four", Icon: Grid2x2 },
+];
+
+/** Každé rozložení jedním kliknutím — žádné proklikávání cyklem. */
+function LayoutSwitcher({ mode, onChange }: { mode: SplitMode; onChange: (mode: SplitMode) => void }) {
+  const t = useT();
+  const index = LAYOUT_SEGMENTS.findIndex((segment) => segment.mode === mode);
+
+  return (
+    <div className="fw-segmented fw-layout-segmented shrink-0" role="radiogroup" aria-label={t("split.layout")}>
+      <span
+        aria-hidden
+        className="fw-segment-thumb"
+        style={{ width: SEGMENT_WIDTH, transform: `translateX(${index * SEGMENT_WIDTH}px)` }}
+      />
+      {LAYOUT_SEGMENTS.map(({ mode: segment, label, Icon }) => (
+        <button
+          key={segment}
+          type="button"
+          role="radio"
+          aria-checked={segment === mode}
+          aria-label={t(label)}
+          data-tooltip={t(label)}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => onChange(segment)}
+          className="fw-segment"
+        >
+          <Icon size={TOOL_ICON_SIZE} strokeWidth={TOOL_ICON_STROKE} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 type ToolbarProps = {
   folderName: string;
   /** Skutečná cesta pro tooltip záhlaví; null v tag view a výsledcích hledání. */
@@ -145,13 +188,16 @@ type ToolbarProps = {
   folderIcon: React.ReactNode;
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
+  /** Kolik panelů je právě vidět — přepínač rozložení z něj čte stav. */
+  splitMode: SplitMode;
+  /** Přímá volba rozložení jedním kliknutím. */
+  onSplitModeChange: (mode: SplitMode) => void;
+  /** Aktuální dotaz z palety — jen k zobrazení; prázdný = klidový stav. */
   query: string;
-  onQueryChange: (query: string) => void;
-  /** Enter v poli — filtr aktuální složky se povýší na rekurzivní hledání. */
-  onSearchSubmit: () => void;
-  /** ↓ v poli hledání — přesun do výsledků. */
-  onSearchArrowDown: () => void;
-  searchRef: React.RefObject<HTMLInputElement | null>;
+  /** Otevře paletu příkazů (Ctrl+K / Ctrl+F). */
+  onOpenPalette: () => void;
+  /** Zavře výsledky hledání (křížek v poli). */
+  onClearSearch: () => void;
   /** Položky menu Seřadit / Sdílet / Štítky — sestavuje je App, zná výběr. */
   sortItems: MenuItem[];
   shareItems: MenuItem[];
@@ -190,11 +236,11 @@ export function Toolbar({
   folderIcon,
   viewMode,
   onViewModeChange,
+  splitMode,
+  onSplitModeChange,
   query,
-  onQueryChange,
-  onSearchSubmit,
-  onSearchArrowDown,
-  searchRef,
+  onOpenPalette,
+  onClearSearch,
   sortItems,
   shareItems,
   tagItems,
@@ -377,6 +423,12 @@ export function Toolbar({
           disabled={!commands.goForward.enabled}
           onClick={commands.goForward.run}
         />
+        <IconButton
+          Icon={ArrowUp}
+          label={t("toolbar.parentFolder")}
+          disabled={!commands.goParent.enabled}
+          onClick={commands.goParent.run}
+        />
       </div>
 
       <div className="flex min-w-0 items-center gap-1.5">
@@ -454,12 +506,7 @@ export function Toolbar({
         </div>
 
         <div className="fw-tool-group">
-          <IconButton
-            Icon={Columns2}
-            label={t("split.toggleWithShortcut")}
-            active={commands.toggleSplit.checked}
-            onClick={commands.toggleSplit.run}
-          />
+          <LayoutSwitcher mode={splitMode} onChange={onSplitModeChange} />
           <IconButton
             Icon={MoreHorizontal}
             label={t("toolbar.more")}
@@ -470,66 +517,27 @@ export function Toolbar({
         </div>
       </div>
 
-      <div
-        className="fw-search shrink-0"
-        // Klik kamkoli do pole (i na lupu, když je na úzkém toolbaru jen
-        // ikona) zaostří vstup.
-        onMouseDown={(event) => {
-          if (event.target === searchRef.current) return;
-          if ((event.target as HTMLElement).closest("button")) return;
-          event.preventDefault();
-          searchRef.current?.focus();
-        }}
-      >
-        <div className="fw-search-bg" aria-hidden />
-        <div className="fw-search-content">
+      <div className={"fw-search shrink-0" + (query.length > 0 ? " has-query" : "")}>
+        <button
+          type="button"
+          className="fw-search-trigger"
+          aria-label={query.length > 0 ? t("toolbar.search") + ": " + query : t("palette.placeholder")}
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+K Control+F"
+          data-tooltip={t("command.palette")}
+          onClick={onOpenPalette}
+        >
           <Search size={TOOL_ICON_SIZE} strokeWidth={TOOL_ICON_STROKE} className="shrink-0 text-secondary" />
-          <input
-            ref={searchRef}
-            type="text"
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            onKeyDown={(event) => {
-              // Ctrl+zkratky (nová záložka, paleta…) propustí dál — handler aplikace
-              // v textovém poli pustí jen ty globální, Ctrl+A apod. patří poli.
-              if (!event.ctrlKey && !event.metaKey) event.stopPropagation();
-              if (event.key === "Escape") {
-                event.preventDefault();
-                onQueryChange("");
-                event.currentTarget.blur();
-              }
-              if (event.key === "Enter") {
-                event.preventDefault();
-                onSearchSubmit();
-              }
-              if (event.key === "ArrowDown") {
-                event.preventDefault();
-                onSearchArrowDown();
-              }
-              // Úzký toolbar: rozbalené hledání schovává nástroje před sebou
-              // (index.css) — Shift+Tab by je přeskočil. Fokus na Více ho sbalí.
-              const tools = event.currentTarget.closest(".fw-toolbar")?.querySelector(".fw-toolbar-tools");
-              if (event.key === "Tab" && event.shiftKey && tools && getComputedStyle(tools).display === "none") {
-                event.preventDefault();
-                // Napřed opustit pole — dokud má fokus, jsou nástroje schované.
-                event.currentTarget.blur();
-                tools.querySelector<HTMLElement>(`[aria-label="${t("toolbar.more")}"]`)?.focus();
-              }
-            }}
-            placeholder={t("toolbar.search")}
-            className="min-w-0 flex-1 bg-transparent text-[13px] text-primary outline-none placeholder:text-secondary"
-            style={{ userSelect: "text" }}
-          />
-        </div>
+          <span className="fw-search-label">{query.length > 0 ? query : t("palette.placeholder")}</span>
+          {query.length === 0 && <kbd className="fw-search-kbd">Ctrl K</kbd>}
+        </button>
 
         {query.length > 0 && (
           <button
             type="button"
             aria-label={t("toolbar.clearSearch")}
-            onClick={() => {
-              onQueryChange("");
-              searchRef.current?.focus();
-            }}
+            data-tooltip={t("toolbar.clearSearch")}
+            onClick={onClearSearch}
             className="fw-search-clear text-secondary hover:text-primary"
           >
             <XCircle size={14} strokeWidth={2} />

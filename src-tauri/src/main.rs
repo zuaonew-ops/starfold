@@ -584,11 +584,15 @@ fn can_list_dir(path: String) -> CmdResult<()> {
 const LIST_FIRST_BATCH: usize = 300;
 const LIST_CHUNK: usize = 500;
 
-/// Token posledního streamovaného výpisu pro každý panel (rozdělené okno má
-/// dva). Starší výpis téhož panelu (uživatel mezitím odešel jinam) se podle
-/// něj přestane posílat; výpis druhého panelu tím nedotčen běží dál.
-static LIST_TOKENS: [std::sync::atomic::AtomicU64; 2] =
-    [std::sync::atomic::AtomicU64::new(0), std::sync::atomic::AtomicU64::new(0)];
+/// Token posledního streamovaného výpisu pro každý panel (dvojice i mřížka
+/// 2×2 mají čtyři). Starší výpis téhož panelu (uživatel mezitím odešel jinam)
+/// se podle něj přestane posílat; výpisy ostatních panelů tím nedotčen běží dál.
+static LIST_TOKENS: [std::sync::atomic::AtomicU64; 4] = [
+    std::sync::atomic::AtomicU64::new(0),
+    std::sync::atomic::AtomicU64::new(0),
+    std::sync::atomic::AtomicU64::new(0),
+    std::sync::atomic::AtomicU64::new(0),
+];
 
 #[derive(Serialize)]
 struct DirListing {
@@ -3347,6 +3351,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_store::Builder::default().build())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(move |app| {
             use tauri::Manager;
             if let Some(window) = app.get_webview_window("main") {

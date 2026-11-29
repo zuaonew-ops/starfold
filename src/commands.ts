@@ -216,7 +216,7 @@ export const DEFINITIONS: Record<CommandId, CommandDefinition> = {
   },
   openSelection: { title: "menu.open", shortcut: "Ctrl+↓", keys: [{ key: "ArrowDown", ctrl: true }], palette: false },
   editPath: { title: "menu.editPath", shortcut: "Ctrl+L", keys: [{ code: "KeyL", ctrl: true }], scope: "overlay" },
-  find: { title: "toolbar.search", shortcut: "Ctrl+F", keys: [{ code: "KeyF", ctrl: true }], scope: "overlay" },
+  find: { title: "toolbar.search", shortcut: "Ctrl+F", keys: [{ code: "KeyF", ctrl: true }], scope: "overlay", palette: false },
   refresh: { title: "menu.refresh", shortcut: "Ctrl+R", keys: [{ key: "F5" }, { code: "KeyR", ctrl: true }], scope: "overlay" },
   // Ctrl+Z podle znaku: na QWERTZ je Z tam, kde ho uživatel vidí.
   undo: { title: "undo.undo", shortcut: "Ctrl+Z", keys: [{ key: "z", ctrl: true }], scope: "overlay" },

@@ -81,8 +81,14 @@ const TERMINALS: TerminalPreference[] = ["auto", "windowsTerminal", "pwsh", "pow
 /** Jeden panel uložené záložky: složka, zobrazení a řazení. */
 export type SavedPanel = { path: string; view: ViewMode; sortKey: SortKey; sortDirection: SortDirection };
 
-/** Záložky z minulého spuštění. Rozdělená záložka má i pravý panel. */
-export type SavedTab = SavedPanel & { second?: SavedPanel; activePanel?: 0 | 1 };
+/** Záložky z minulého spuštění. Rozdělená záložka má i pravý panel, čtyřpanelová i spodní řadu. */
+export type SavedTab = SavedPanel & {
+  second?: SavedPanel;
+  third?: SavedPanel;
+  fourth?: SavedPanel;
+  panes?: 2 | 4;
+  activePanel?: 0 | 1 | 2 | 3;
+};
 export type SavedTabs = { items: SavedTab[]; active: number };
 
 /** Kontrola aktualizací: zapnutá?, kdy naposled (ms) a co našla. */
@@ -339,8 +345,25 @@ function sanitizeTabs(value: unknown): SavedTabs {
     if (first === null) return [];
     const record = item as Record<string, unknown>;
     const second = panel(record.second);
-    if (second === null) return [first];
-    return [{ ...first, second, activePanel: record.activePanel === 1 ? 1 : 0 }];
+    const third = panel(record.third);
+    const fourth = panel(record.fourth);
+    // Starší záznamy mají jen second a žádné panes — tehdy šlo o dvojici.
+    const panes = second && third && fourth && record.panes === 4 ? 4 : second ? 2 : undefined;
+    const rawActive =
+      typeof record.activePanel === "number" && Number.isInteger(record.activePanel) ? record.activePanel : 0;
+    // Jednopanelová záložka si smí pamatovat i spodní panel z dřívější mřížky.
+    const max = panes === 4 ? 3 : panes === 2 ? 1 : third || fourth ? 3 : 0;
+    const activePanel = Math.min(Math.max(rawActive, 0), max) as 0 | 1 | 2 | 3;
+    return [
+      {
+        ...first,
+        ...(second ? { second } : {}),
+        ...(third ? { third } : {}),
+        ...(fourth ? { fourth } : {}),
+        ...(panes ? { panes } : {}),
+        activePanel,
+      },
+    ];
   });
   const index = typeof active === "number" && Number.isInteger(active) ? active : 0;
   return { items: valid, active: Math.min(Math.max(index, 0), Math.max(valid.length - 1, 0)) };

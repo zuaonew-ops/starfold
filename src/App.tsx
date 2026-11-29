@@ -10,6 +10,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { listen } from "@tauri-apps/api/event";
+import { check as checkUpdater } from "@tauri-apps/plugin-updater";
 import { CircleAlert, CircleCheck, FolderOpen, Plus, Search, SearchX, Trash2, X } from "lucide-react";
 
 import { readImage, writeText } from "@tauri-apps/plugin-clipboard-manager";
@@ -152,6 +153,11 @@ import type {
 
 /** Jak dlouho hláška zůstane, než sama odjede. */
 const TOAST_VISIBLE_MS = 2000;
+
+/** Rozložení panelů: jeden, dvojice vedle sebe, nebo mřížka 2×2. */
+type SplitMode = "off" | "two" | "four";
+/** Pořadí panelů v mřížce: zleva doprava, shora dolů. */
+type PanelIndex = 0 | 1 | 2 | 3;
 
 /**
  * Kontextové menu hlavního panelu. Pravý klik na položku a pravý klik na
@@ -381,27 +387,35 @@ export default function App() {
    *  a případně na nastavení Průzkumníku) — výpis se do té doby nenačítá. */
   const [showHidden, setShowHidden] = useState<boolean | null>(null);
 
-  /* ---------------------------- dva panely ------------------------------- */
+  /* ---------------------------- panely ----------------------------------- */
 
-  /** Rozdělené okno zapnuté uživatelem (Ctrl+Shift+D). */
-  const [splitOn, setSplitOn] = useState(false);
+  /** Rozdělené okno: dvojice vedle sebe, nebo mřížka 2×2 (Ctrl+Shift+D). */
+  const [splitMode, setSplitMode] = useState<SplitMode>("off");
   /** Panel, na který míří klávesnice, toolbar, status bar i sidebar. */
-  const [activePanel, setActivePanel] = useState<0 | 1>(0);
+  const [activePanel, setActivePanel] = useState<PanelIndex>(0);
   /** Úzké okno — rozdělení se schová a po zvětšení vrátí. */
   const [narrow, setNarrow] = useState(() => window.innerWidth < SPLIT_MIN_WIDTH);
-  const splitVisible = splitOn && !narrow;
+  /** Je vidět víc než jeden panel? (V úzkém okně se mřížka i dvojice schovají.) */
+  const splitVisible = splitMode !== "off" && !narrow;
+  /** Viditelné panely v pořadí mřížky; bez rozdělení jen ten aktivní. */
+  const visiblePanels: PanelIndex[] =
+    splitMode === "four" && !narrow ? [0, 1, 2, 3] : splitMode === "two" && !narrow ? [0, 1] : [activePanel];
 
   const panels = [
     usePanel({ slot: 0, showHidden, setNotice }),
     usePanel({ slot: 1, showHidden, setNotice }),
+    usePanel({ slot: 2, showHidden, setNotice }),
+    usePanel({ slot: 3, showHidden, setNotice }),
   ] as const;
   /** Aktivní panel — zbytek App pracuje s ním (jména jako dřív). */
   const panel = panels[activePanel];
-  const otherPanel = splitVisible ? panels[activePanel === 0 ? 1 : 0] : null;
+  /** Cílový panel pro F5/F6 a „druhý panel" — v mřížce další po směru hodin. */
+  const otherIndex = splitVisible
+    ? visiblePanels[(visiblePanels.indexOf(activePanel) + 1) % visiblePanels.length]
+    : null;
+  const otherPanel = otherIndex === null ? null : panels[otherIndex];
   const panelRef = useRef(panel);
   panelRef.current = panel;
-  /** Panely, které jsou vidět (bez rozdělení jen aktivní). */
-  const visiblePanels: (0 | 1)[] = splitVisible ? [0, 1] : [activePanel];
   const panelsRef = useRef(panels);
   panelsRef.current = panels;
 
@@ -437,7 +451,6 @@ export default function App() {
     navigate,
     goBack,
     goForward,
-    submitSearch,
     selectEntry,
     viewMetrics,
     selectIndex,
@@ -479,7 +492,7 @@ export default function App() {
   /** Klik do panelu ho aktivuje hned — ještě než dojde na výběr, menu nebo
    *  tažení, které tak už míří na něj. */
   const activatePanel = useCallback(
-    (index: 0 | 1) => {
+    (index: PanelIndex) => {
       if (index === activePanel) return;
       flushSync(() => setActivePanel(index));
     },
@@ -501,25 +514,75 @@ export default function App() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  /** Zapne / vypne rozdělení. Prázdný druhý panel začne ve stejné složce. */
-  const toggleSplit = useCallback(() => {
-    if (splitOn) {
-      setSplitOn(false);
-      return;
-    }
-    const current = panelRef.current;
-    const other = panelsRef.current[activePanel === 0 ? 1 : 0];
-    if (other.nav.current === null && current.currentDir !== null) {
-      other.applySnapshot(
-        blankSnapshot(current.currentDir, {
-          viewMode: current.viewMode,
-          sortKey: current.sortKey,
-          sortDirection: current.sortDirection,
+  /** Prázdný panel začne tam, kde stojí jeho horní/protějškový soused.
+   *  Force přepíše i panel, který si pamatuje starší obsah (návrat z mřížky). */
+  const fillPanel = useCallback((index: PanelIndex, from: Panel, force = false) => {
+    const target = panelsRef.current[index];
+    if ((force || target.nav.current === null) && from.currentDir !== null) {
+      target.applySnapshot(
+        blankSnapshot(from.currentDir, {
+          viewMode: from.viewMode,
+          sortKey: from.sortKey,
+          sortDirection: from.sortDirection,
         }),
       );
     }
-    setSplitOn(true);
-  }, [splitOn, activePanel]);
+  }, []);
+
+  /** Přímá volba rozložení — jedno kliknutí, žádné proklikávání cyklem. */
+  const setSplitLayout = useCallback(
+    (next: SplitMode) => {
+      if (next === splitMode) return;
+      if (next === "off") {
+        // Z mřížky zůstane vidět ten panel, na kterém uživatel stál.
+        setSplitMode("off");
+        return;
+      }
+      if (next === "two") {
+        if (splitMode === "off") {
+          // Z jednoho panelu zachovej právě viděnou složku a doplň ji do
+          // obou horních panelů; skrytá paměť panelu 0/1 se nesmí vrátit.
+          const source = panelsRef.current[activePanel];
+          if (activePanel !== 0) fillPanel(0, source, true);
+          if (activePanel !== 1) fillPanel(1, source, true);
+          if (activePanel > 1) setActivePanel((activePanel - 2) as PanelIndex);
+          setSplitMode("two");
+          return;
+        }
+        // Aktivní spodní panel se po zúžení na dvojici posune do horní řady.
+        let active = activePanel;
+        if (active > 1) {
+          active = (active - 2) as PanelIndex;
+          setActivePanel(active);
+        }
+        fillPanel(1, panelsRef.current[active === 1 ? 0 : active]);
+        setSplitMode("two");
+        return;
+      }
+      if (splitMode === "off") {
+        // Do mřížky se rozkopíruje právě viděná složka, ne stará paměť
+        // skrytých panelů. Aktivní panel zůstává na svém místě.
+        const source = panelsRef.current[activePanel];
+        ([0, 1, 2, 3] as PanelIndex[]).forEach((index) => {
+          if (index !== activePanel) fillPanel(index, source, true);
+        });
+        setSplitMode("four");
+        return;
+      }
+      // Z dvojice zůstává horní řada a spodní se doplní podle ní.
+      const left = panelsRef.current[0];
+      const right = panelsRef.current[1].currentDir !== null ? panelsRef.current[1] : left;
+      fillPanel(2, left, true);
+      fillPanel(3, right, true);
+      setSplitMode("four");
+    },
+    [splitMode, activePanel, fillPanel],
+  );
+
+  /** Cyklus pro klávesnici a menu: jednopanel → dvojice → mřížka → jednopanel. */
+  const toggleSplit = useCallback(() => {
+    setSplitLayout(splitMode === "off" ? "two" : splitMode === "two" ? "four" : "off");
+  }, [splitMode, setSplitLayout]);
 
   /**
    * Dělicí čára. Během tažení se mění jen styl levého panelu (jednou za
@@ -568,18 +631,21 @@ export default function App() {
   const refresh = useCallback(() => {
     for (const index of visibleRef.current) panelsRef.current[index].refresh();
   }, []);
-  const secondShown = splitVisible;
+  const visibleKey = visiblePanels.join(",");
+  const shownPanelsRef = useRef<PanelIndex[]>(visiblePanels);
   useEffect(() => {
-    if (secondShown) panelsRef.current[activePanel === 0 ? 1 : 0].refresh();
-    // Jen při zobrazení druhého panelu, ne při každém přepnutí aktivního.
+    // Nově odkrytý panel se přenačte — mohl se mezitím změnit na disku.
+    const before = new Set(shownPanelsRef.current);
+    for (const index of visiblePanels) {
+      if (!before.has(index)) panelsRef.current[index].refresh();
+    }
+    shownPanelsRef.current = visiblePanels;
+    // Jen při změně viditelné sestavy, ne při každém překreslení.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [secondShown]);
+  }, [visibleKey]);
   /** Náhled položky z výsledků hledání nebo z tag view — ty nejsou ve výpisu
    *  složky, takže běžný Quick Look nad `activeEntry` je neuvidí. */
   const [overlayPreview, setOverlayPreview] = useState<FileEntry | null>(null);
-
-  const searchRef = useRef<HTMLInputElement>(null);
-
 
   // Persistentní nastavení se načte jednou; do té doby jedou sekce prázdné.
   // Přepínač skrytých souborů bere uloženou volbu, a dokud si ho uživatel
@@ -733,6 +799,46 @@ export default function App() {
   }, [ready, updates.check]);
   // Ruční kontrola z menu ukáže proužek i tehdy, když je automatická vypnutá.
   const updateBarShown = update !== null;
+  /** Stahování a instalace aktualizace v aplikaci. */
+  const [updating, setUpdating] = useState<{
+    phase: "download" | "install";
+    downloaded: number;
+    total: number | null;
+  } | null>(null);
+
+  const startUpdate = useCallback(async () => {
+    if (update === null || updating !== null) return;
+    setUpdating({ phase: "download", downloaded: 0, total: null });
+    try {
+      const pending = await checkUpdater();
+      if (pending === null) {
+        setUpdating(null);
+        setUpdate(null);
+        showInfo(t("toast.updateNone"));
+        return;
+      }
+      let total: number | null = null;
+      let downloaded = 0;
+      await pending.downloadAndInstall(
+        (event) => {
+          if (event.event === "Started") {
+            total = event.data.contentLength ?? null;
+            setUpdating({ phase: "download", downloaded, total });
+          } else if (event.event === "Progress") {
+            downloaded += event.data.chunkLength;
+            setUpdating({ phase: "download", downloaded, total });
+          } else {
+            setUpdating({ phase: "install", downloaded, total });
+          }
+        },
+        // Windows: instalátor aplikaci ukončí a po instalaci znovu spustí.
+        { restartAfterInstall: true },
+      );
+    } catch (err) {
+      setUpdating(null);
+      setNotice(failure("op.updateInstall", err), errorDetail(err));
+    }
+  }, [errorDetail, setNotice, showInfo, t, update, updating]);
 
   // Průhlednost za běhu: menu, paleta, změna Efektů průhlednosti ve Windows
   // (chytí ji návrat do okna). Hlídá se jen se zapnutou volbou.
@@ -892,20 +998,27 @@ export default function App() {
           ]).then((ok) => (ok ? item : null)),
         ),
       );
-      // Rozdělená záložka s nedostupnou složkou vpravo (odpojený disk) se vrátí
-      // jen s levým panelem.
-      const seconds = await Promise.all(
-        checked.map((item) =>
-          item?.second
-            ? canListDir(item.second.path).then(
-                () => true,
-                () => false,
-              )
-            : Promise.resolve(true),
-        ),
-      );
-      const cleaned = checked.map((item, index) =>
-        item && item.second && !seconds[index] ? { ...item, second: undefined, activePanel: 0 as const } : item,
+      // Panely s nedostupnou složkou (odpojený disk) se vrátí jen v tom, co jde
+      // otevřít; z mřížky 2×2 se při chybějícím spodním panelu stane dvojice.
+      const available = (value: { path: string } | undefined) =>
+        value ? canListDir(value.path).then(() => true, () => false) : Promise.resolve(true);
+      const cleaned = await Promise.all(
+        checked.map(async (item) => {
+          if (!item) return null;
+          const [secondOk, thirdOk, fourthOk] = await Promise.all([
+            available(item.second),
+            available(item.third),
+            available(item.fourth),
+          ]);
+          const second = secondOk ? item.second : undefined;
+          const third = thirdOk ? item.third : undefined;
+          const fourth = fourthOk ? item.fourth : undefined;
+          let panes = item.panes;
+          if (panes === 4 && (!second || !third || !fourth)) panes = second ? 2 : undefined;
+          const max = panes === 4 ? 3 : panes === 2 ? 1 : third ? 3 : 0;
+          const activePanel = Math.min(item.activePanel ?? 0, max) as 0 | 1 | 2 | 3;
+          return { ...item, second, third, fourth, panes, activePanel };
+        }),
       );
       return { items: cleaned.filter((item) => item !== null), active: cleaned[active] ?? null };
     });
@@ -932,12 +1045,17 @@ export default function App() {
               sortKey: item.sortKey,
               sortDirection: item.sortDirection,
             });
-            if (!item.second) return tab;
-            const { path, view, sortKey: key, sortDirection: direction } = item.second;
+            const extra = (value: typeof item.second) => {
+              if (!value) return undefined;
+              const { path, view, sortKey: key, sortDirection: direction } = value;
+              return blankSnapshot(path, { viewMode: view, sortKey: key, sortDirection: direction });
+            };
             return {
               ...tab,
-              second: blankSnapshot(path, { viewMode: view, sortKey: key, sortDirection: direction }),
-              split: true,
+              second: extra(item.second),
+              third: extra(item.third),
+              fourth: extra(item.fourth),
+              panes: item.panes,
               activePanel: item.activePanel ?? 0,
             };
           });
@@ -1881,7 +1999,7 @@ export default function App() {
 
   /** Soubory z Průzkumníku nad volnou plochou — padnou do aktuální složky
    *  (v column view do sloupce pod myší). Řádky složek si je chytí samy. */
-  const [backgroundDrop, setBackgroundDrop] = useState<0 | 1 | null>(null);
+  const [backgroundDrop, setBackgroundDrop] = useState<PanelIndex | null>(null);
   const backgroundDropDir = (q: Panel, event: React.DragEvent): string | null => {
     if (q.tagFilter !== null || q.search !== null || q.trashView) return null;
     const column = (event.target as Element).closest<HTMLElement>("[data-column-path]");
@@ -1901,20 +2019,26 @@ export default function App() {
 
   /* -------------------------------- záložky -------------------------------- */
 
-  /** Stav celé aktivní záložky: oba panely, rozdělení a aktivní panel. */
-  const captureTab = (): Pick<Tab, "snapshot" | "second" | "split" | "activePanel"> => ({
+  /** Stav celé aktivní záložky: všechny panely, rozložení a aktivní panel. */
+  const captureTab = (): Pick<Tab, "snapshot" | "second" | "third" | "fourth" | "panes" | "activePanel"> => ({
     snapshot: panels[0].captureSnapshot(),
     second: panels[1].captureSnapshot(),
-    split: splitOn,
+    third: panels[2].captureSnapshot(),
+    fourth: panels[3].captureSnapshot(),
+    panes: splitMode === "off" ? undefined : splitMode === "two" ? 2 : 4,
     activePanel,
   });
 
-  /** Nahraje záložku do obou panelů. */
+  /** Nahraje záložku do všech panelů a obnoví rozložení. */
   const applyTab = (tab: Tab) => {
     panels[0].applySnapshot(tab.snapshot);
     panels[1].applySnapshot(tab.second ?? blankSnapshot(null));
-    setSplitOn(tab.split === true);
-    setActivePanel(tab.activePanel ?? 0);
+    panels[2].applySnapshot(tab.third ?? blankSnapshot(null));
+    panels[3].applySnapshot(tab.fourth ?? blankSnapshot(null));
+    setSplitMode(tab.panes === 4 ? "four" : tab.panes === 2 ? "two" : "off");
+    // Jednopanelová záložka si smí pamatovat i spodní panel z dřívější mřížky.
+    const max = tab.panes === 4 ? 3 : tab.panes === 2 ? 1 : tab.third ? 3 : 0;
+    setActivePanel(Math.min(tab.activePanel ?? 0, max) as PanelIndex);
     setOverlayPreview(null);
     setQuickLookOpen(false);
   };
@@ -1955,7 +2079,9 @@ export default function App() {
 
   /** Naposledy zavřené záložky (jako Ctrl+Shift+T v prohlížeči). Drží se jen
    *  snímek stavu, ne živé panely — obnovení je proto vždy nová záložka. */
-  const closedTabs = useRef<Array<Pick<Tab, "snapshot" | "second" | "split" | "activePanel">>>([]);
+  const closedTabs = useRef<
+    Array<Pick<Tab, "snapshot" | "second" | "third" | "fourth" | "panes" | "activePanel">>
+  >([]);
   const CLOSED_TAB_LIMIT = 20;
 
   /** Poslední záložka se nezavírá — okno s jedinou záložkou zůstává. */
@@ -1967,12 +2093,14 @@ export default function App() {
 
     const remembered = id === activeTabId
       ? captureTab()
-      : {
-          snapshot: closingTab.snapshot,
-          second: closingTab.second,
-          split: closingTab.split,
-          activePanel: closingTab.activePanel,
-        };
+        : {
+            snapshot: closingTab.snapshot,
+            second: closingTab.second,
+            third: closingTab.third,
+            fourth: closingTab.fourth,
+            panes: closingTab.panes,
+            activePanel: closingTab.activePanel,
+          };
     closedTabs.current = [...closedTabs.current.slice(-(CLOSED_TAB_LIMIT - 1)), remembered];
 
     if (id === activeTabId) {
@@ -2040,18 +2168,45 @@ export default function App() {
         ? null
         : { path: state.nav.current, view: state.viewMode, sortKey: state.sortKey, sortDirection: state.sortDirection };
     // Rozdělená záložka se ukládá i s jedinou záložkou — jinak by se rozdělení ztratilo.
-    const worthSaving = openTabs.length >= 2 || splitOn;
+    const worthSaving =
+      openTabs.length >= 2 ||
+      splitMode !== "off" ||
+      panels[2].nav.current !== null ||
+      panels[3].nav.current !== null;
     const items = !worthSaving ? [] : openTabs.flatMap((tab) => {
       const live = tab.id === activeTabId;
       const state = live ? { ...captureTab(), id: tab.id } : tab;
       const first = saved(state.snapshot);
       if (first === null) return [];
-      const second = state.split && state.second ? saved(state.second) : null;
-      return [second ? { ...first, second, activePanel: state.activePanel ?? 0 } : first];
+      const second = state.second ? saved(state.second) : null;
+      const third = state.third ? saved(state.third) : null;
+      const fourth = state.fourth ? saved(state.fourth) : null;
+      return [
+        {
+          ...first,
+          ...(second ? { second } : {}),
+          ...(third ? { third } : {}),
+          ...(fourth ? { fourth } : {}),
+          ...(state.panes ? { panes: state.panes } : {}),
+          activePanel: state.activePanel ?? 0,
+        },
+      ];
     });
     const value = { items, active: Math.max(0, openTabs.findIndex((tab) => tab.id === activeTabId)) };
     if (JSON.stringify(storage.getSnapshot().tabs) !== JSON.stringify(value)) void storage.setSavedTabs(value);
-  }, [tabs, activeTabId, nav.current, viewMode, sortKey, sortDirection, splitOn, activePanel, panels[1].nav.current]);
+  }, [
+    tabs,
+    activeTabId,
+    nav.current,
+    viewMode,
+    sortKey,
+    sortDirection,
+    splitMode,
+    activePanel,
+    panels[1].nav.current,
+    panels[2].nav.current,
+    panels[3].nav.current,
+  ]);
 
   // Prostřední tlačítko na složce ve výpisu = otevřít v nové záložce.
   const folderAt = useStableCallback((path: string): boolean => {
@@ -2877,8 +3032,24 @@ export default function App() {
       reopenTab: { run: reopenClosedTab, enabled: closedTabs.current.length > 0 },
       nextTab: { run: () => cycleTab(1), enabled: openTabs.length > 1 },
       previousTab: { run: () => cycleTab(-1), enabled: openTabs.length > 1 },
-      toggleSplit: { run: toggleSplit, checked: splitOn },
-      switchPanel: { run: () => setActivePanel(activePanel === 0 ? 1 : 0), enabled: splitVisible },
+      toggleSplit: {
+        run: toggleSplit,
+        checked: splitMode !== "off",
+        title: t(
+          splitMode === "off"
+            ? "split.twoWithShortcut"
+            : splitMode === "two"
+              ? "split.fourWithShortcut"
+              : "split.singleWithShortcut",
+        ),
+      },
+      switchPanel: {
+        run: () => {
+          const next = visiblePanels[(visiblePanels.indexOf(activePanel) + 1) % visiblePanels.length];
+          if (next !== undefined) setActivePanel(next);
+        },
+        enabled: splitVisible,
+      },
       copyToOther: { run: () => transferToOther("copy"), enabled: splitVisible && otherDir !== null },
       moveToOther: { run: () => transferToOther("cut"), enabled: splitVisible && otherDir !== null },
       newFolder: { run: () => newFolder(), enabled: currentDir !== null && !overlayMode },
@@ -2971,10 +3142,8 @@ export default function App() {
       },
       editPath: { run: () => setPathEditing(true) },
       find: {
-        run: () => {
-          searchRef.current?.focus();
-          searchRef.current?.select();
-        },
+        // Hledání je paleta příkazů — Ctrl+F otevře totéž co Ctrl+K.
+        run: () => setPaletteOpen(true),
       },
       refresh: { run: refresh },
       undo: {
@@ -3250,14 +3419,21 @@ export default function App() {
   useLayoutEffect(syncBarLine, [barLineKey, activeTabId]);
 
   /** Jeden panel: proužek načítání, výpis a vrstva pro snímek při přepnutí view. */
-  function renderPanel(index: 0 | 1) {
+  function renderPanel(index: PanelIndex) {
     const q = panels[index];
+    // Poměr tažení má smysl jen u dvojice; mřížka 2×2 je vždy stejná.
+    // Mimo dvojici musí panel pružinu vyplnit sám — jinak mu flex kontejner
+    // dá nulovou šířku (jednoduchý režim i zúžené okno byly prázdné).
+    const panelStyle =
+      splitMode === "two" && !narrow
+        ? { flex: index === 0 ? `0 0 ${splitRatio * 100}%` : "1 1 0" }
+        : { flex: "1 1 0" };
     return (
       <div
         className={`fw-panel relative flex min-h-0 min-w-0 flex-col ${
           splitVisible && index === activePanel ? "is-active" : ""
         }`}
-        style={splitVisible ? { flex: index === 0 ? `0 0 ${splitRatio * 100}%` : "1 1 0" } : { flex: "1 1 0" }}
+        style={panelStyle}
         // Klik kamkoli do panelu ho nejdřív aktivuje — teprve pak dojde na
         // výběr, menu nebo tažení, a ty už míří na tenhle panel.
         onMouseDownCapture={() => activatePanel(index)}
@@ -3572,14 +3748,11 @@ export default function App() {
             folderIcon={folderIcon}
             viewMode={viewMode}
             onViewModeChange={changeViewMode}
+            splitMode={splitMode}
+            onSplitModeChange={setSplitLayout}
             query={query}
-            onQueryChange={setQuery}
-            onSearchSubmit={submitSearch}
-            onSearchArrowDown={() =>
-              // Z pole hledání šipkou dolů rovnou do výsledků.
-              document.querySelector<HTMLElement>('[role="listbox"] [role="option"]')?.focus()
-            }
-            searchRef={searchRef}
+            onOpenPalette={() => setPaletteOpen(true)}
+            onClearSearch={() => setQuery("")}
             sortItems={toolbarSortItems}
             shareItems={toolbarShareItems}
             tagItems={toolbarTagItems}
@@ -3606,10 +3779,14 @@ export default function App() {
             newTab={commands.newTab}
           />
 
-          <div ref={panelsBoxRef} className="fw-panels flex min-h-0 flex-1">
+          <div
+            ref={panelsBoxRef}
+            className="fw-panels flex min-h-0 flex-1"
+            data-layout={splitMode === "four" && !narrow ? "quad" : undefined}
+          >
             {visiblePanels.map((index) => (
               <Fragment key={index}>
-                {index === 1 && splitVisible && (
+                {index === 1 && splitMode === "two" && !narrow && (
                   <div
                     className="fw-split-divider"
                     role="separator"
@@ -3628,24 +3805,51 @@ export default function App() {
 
       {update && updateBarShown && (
         <div className="fw-update-bar" role="status">
-          <span className="min-w-0 truncate">{t("update.available", { version: update.version })}</span>
-          <button
-            type="button"
-            className="fw-update-link"
-            onClick={() =>
-              invoke("open_release_page", { url: update.url }).catch((err: unknown) =>
-                setNotice(failure("op.openRelease", err), errorDetail(err)),
-              )
-            }
-          >
-            {t("update.download")}
-          </button>
+          <span className="min-w-0 truncate">
+            {updating?.phase === "install"
+              ? t("update.installing")
+              : updating !== null
+                ? updating.total !== null && updating.total > 0
+                  ? t("update.downloading", {
+                      percent: Math.min(100, Math.round((updating.downloaded / updating.total) * 100)),
+                    })
+                  : t("update.downloadingUnknown")
+                : t("update.available", { version: update.version })}
+          </span>
+          {updating !== null && (
+            <div
+              className="fw-update-progress"
+              data-indeterminate={updating.total === null || updating.total <= 0 ? "true" : undefined}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={
+                updating.total !== null && updating.total > 0
+                  ? Math.min(100, Math.round((updating.downloaded / updating.total) * 100))
+                  : undefined
+              }
+            >
+              <span
+                style={
+                  updating.total !== null && updating.total > 0
+                    ? { width: `${Math.min(100, Math.round((updating.downloaded / updating.total) * 100))}%` }
+                    : undefined
+                }
+              />
+            </div>
+          )}
+          {updating === null && (
+            <button type="button" className="fw-update-link" onClick={() => void startUpdate()}>
+              {t("update.download")}
+            </button>
+          )}
           <button
             type="button"
             aria-label={t("update.dismiss")}
             data-tooltip={t("update.dismiss")}
+            disabled={updating !== null}
             onClick={() => setUpdate(null)}
-            className="ml-auto shrink-0 text-secondary hover:text-primary"
+            className="ml-auto shrink-0 text-secondary hover:text-primary disabled:opacity-40"
           >
             <X size={12} strokeWidth={2.5} />
           </button>

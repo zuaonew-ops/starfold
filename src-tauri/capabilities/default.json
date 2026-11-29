@@ -12,6 +12,7 @@
     "core:window:allow-set-background-color",
     "clipboard-manager:allow-write-text",
     "clipboard-manager:allow-read-image",
-    "store:default"
+    "store:default",
+    "updater:default"
   ]
 }

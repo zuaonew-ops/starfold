@@ -85,10 +85,14 @@ export type Tab = {
   snapshot: TabSnapshot;
   /** Pravý panel (rozdělené okno); chybí, dokud záložka rozdělená nebyla. */
   second?: TabSnapshot;
-  /** Záložka je rozdělená na dva panely. */
-  split?: boolean;
-  /** Který panel byl aktivní (0 = levý). */
-  activePanel?: 0 | 1;
+  /** Třetí panel (čtyřpanelové okno, levý dolní). */
+  third?: TabSnapshot;
+  /** Čtvrtý panel (čtyřpanelové okno, pravý dolní). */
+  fourth?: TabSnapshot;
+  /** Kolik panelů záložka ukazovala: 2 = dvojice, 4 = mřížka 2×2. */
+  panes?: 2 | 4;
+  /** Který panel byl aktivní (po řadě zleva doprava, shora dolů). */
+  activePanel?: 0 | 1 | 2 | 3;
   /** Záložka se právě zavírá (animace) — už není cílem zkratek ani kliků. */
   closing?: boolean;
   /** Právě otevřená — ouško vjede animací (jen chvíli po otevření). */
@@ -126,5 +130,9 @@ export function blankSnapshot(
 
 /** Panel, který záložka ukazuje navenek (název ouška, uložení) — ten aktivní. */
 export function tabFace(tab: Tab): TabSnapshot {
-  return tab.activePanel === 1 && tab.second ? tab.second : tab.snapshot;
+  const index = tab.activePanel ?? 0;
+  if (index === 3 && tab.fourth) return tab.fourth;
+  if (index === 2 && tab.third) return tab.third;
+  if (index === 1 && tab.second) return tab.second;
+  return tab.snapshot;
 }

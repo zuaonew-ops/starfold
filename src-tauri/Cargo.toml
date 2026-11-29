@@ -27,6 +27,8 @@ opener = "0.8.5"
 trash = "5.2.6"
 tauri-plugin-clipboard-manager = "2.3.2"
 tauri-plugin-store = "2"
+# Aktualizace v aplikaci: stažení podepsaného instalátoru a jeho spuštění.
+tauri-plugin-updater = "=2.12.0"
 walkdir = "2"
 # Hlídání otevřených složek — výpis se obnoví sám, když se v nich něco změní.
 notify = "8"

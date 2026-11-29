@@ -56,6 +56,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["nsis"],
     "publisher": "Arcly Studio",
     "copyright": "Copyright (c) 2026 Arcly Studio",
@@ -69,8 +70,16 @@
         "installerHooks": "./nsis/hooks.nsh",
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico",
-        "displayLanguageSelector": true
+        "displayLanguageSelector": false
       }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgxMjlDODQ4QUUxRjI2QUEKUldTcUpoK3VTTWdwZ2R2RHV1ZWs1RnhPVUNwVWVYUTZaRzZMWEJFemdQdkU4Umd4RVVUamRjRmkK",
+      "endpoints": [
+        "https://github.com/zuaonew-ops/starfold/releases/latest/download/latest.json"
+      ]
     }
   }
 }
