@@ -2,6 +2,10 @@
 
 Notable changes in each Starfold release (releases up to 1.5.2 came out as Dirwise, the upstream project this fork is based on). Installers are on the [Releases](https://github.com/zuaonew-ops/starfold/releases) page.
 
+## [1.0.3](https://github.com/zuaonew-ops/starfold/releases/tag/v1.0.3) – 2026-11-30
+
+- **Long menus fit the window** – the More menu measured its height while the opening animation was still scaling it, so at 1280×820 the last item (About Starfold) ended up below the window edge. Menus now measure their real layout height, and long menus use slightly tighter rows, so all items stay visible.
+
 ## [1.0.2](https://github.com/zuaonew-ops/starfold/releases/tag/v1.0.2) – 2026-11-30
 
 - **Repository housekeeping** – removed the retired Astro marketing site, Microsoft Store and winget packaging, obsolete brand art and stale screenshots; refreshed the English, Simplified Chinese and Czech READMEs, and updated the self-hosted share and relay pages to the Starfold name.

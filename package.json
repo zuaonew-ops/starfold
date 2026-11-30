@@ -2,7 +2,7 @@
   "name": "starfold",
   "productName": "Starfold",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A fast, keyboard-friendly Windows file manager with one to four panes, tabs and remote access",
   "author": "Starfold contributors",
   "license": "MIT",

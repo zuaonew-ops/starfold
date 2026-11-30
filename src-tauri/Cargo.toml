@@ -1,6 +1,6 @@
 [package]
 name = "starfold"
-version = "1.0.2"
+version = "1.0.3"
 description = "A fast, keyboard-friendly file manager for Windows"
 authors = ["Arcly Studio"]
 license = "MIT"

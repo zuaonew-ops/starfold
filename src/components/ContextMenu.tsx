@@ -354,7 +354,11 @@ export function ContextMenu({ x, y, items: given, onClose, triggerSelector }: Co
     const menu = menuRef.current;
     if (!menu) return;
 
-    const { width, height } = menu.getBoundingClientRect();
+    // Měřit layout, ne getBoundingClientRect: ten je při úvodní animaci
+    // zmenšený transformem, takže menu se posadilo moc nízko a jeho konec
+    // přetekl pod okraj okna (dlouhé menu „Více“).
+    const width = menu.offsetWidth;
+    const height = menu.offsetHeight;
     const left = Math.max(MARGIN, Math.min(x, window.innerWidth - width - MARGIN));
     const top = Math.max(MARGIN, Math.min(y, window.innerHeight - height - MARGIN));
 
@@ -465,7 +469,11 @@ export function ContextMenu({ x, y, items: given, onClose, triggerSelector }: Co
       // Podle atributu tooltipy poznají, že je otevřené menu, a neukážou se.
       data-fw-menu=""
       role="menu"
-      className="fw-popover fw-menu fixed z-[60] rounded-[8px] p-1 text-[13px]"
+      className={
+        "fw-popover fw-menu fixed z-[60] rounded-[8px] p-1 text-[13px]" +
+        // Dlouhé menu se zhustí, aby se do běžného okna vešlo celé.
+        (items.length >= 18 ? " is-dense" : "")
+      }
       style={{
         left: position.left,
         top: position.top,

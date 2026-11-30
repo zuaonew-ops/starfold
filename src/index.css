@@ -737,6 +737,14 @@ body {
   animation: fw-menu-in var(--dur-fade) var(--ease-out);
 }
 
+.fw-menu.is-dense .fw-menu-item {
+  height: 22px;
+}
+
+.fw-menu.is-dense .fw-menu-separator {
+  margin: 3px 8px;
+}
+
 /* Řádky výpisu: bez obrysu po kliknutí myší, ale viditelný fokus z klávesnice
    (Tab) — jinak by uživatel bez myši nevěděl, kde je. */
 .fw-row {
