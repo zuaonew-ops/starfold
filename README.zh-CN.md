@@ -4,7 +4,7 @@
 
 # Starfold
 
-**为 Windows 打造的快速、键盘友好的文件管理器 —— 分栏视图、标签页、双窗格、即时预览和 Ctrl+K。**
+**为 Windows 打造的快速、键盘友好的文件管理器 —— 分栏视图、标签页、单栏到四栏、即时预览和 Ctrl+K。**
 
 [English](README.md) · [Čeština](README.cs.md) · **简体中文** · [下载](https://github.com/zuaonew-ops/starfold/releases) · [问题反馈](https://github.com/zuaonew-ops/starfold/issues) · [隐私](PRIVACY.md)
 
@@ -15,19 +15,17 @@
 
 <p align="center"><a href="https://github.com/zuaonew-ops/starfold/releases/latest"><img src="docs/buttons/download.svg" alt="下载 Windows 版" height="68"></a></p>
 
-<img src="docs/demo.gif" width="960" alt="Starfold 演示：文件在毛玻璃工具栏下滚动，打开透明模糊并调整强度">
-
 </div>
 
 > **Starfold 是 [Dirwise](https://github.com/arcly-studio/dirwise) 的分支**（Arcly Studio，MIT 许可）。本分支加入了简体中文界面、带访问密码的远程设备中转、远程磁盘容量条等改动。原作者与所有被借鉴的开源项目见 [CREDITS.md](CREDITS.md)。
 
-Starfold 是一个免费、开源的 Windows 10/11 文件管理器：分栏视图、标签页、双窗格、即时预览和 Ctrl+K 命令面板。
+Starfold 是一个免费、开源的 Windows 10/11 文件管理器：分栏视图、标签页、单栏到四栏、即时预览和 Ctrl+K 命令面板。
 
 ## 为什么用 Starfold？
 
 - **分栏视图** —— 像 Finder 的米勒列一样逐级展开，右侧带预览，适合在深目录里穿行。资源管理器没有这个。
 - **键盘优先** —— Ctrl+K 打开命令面板，搜文件夹、操作和标签；空格预览。
-- **一个窗口两块面板** —— 双窗格用 F5 / F6 复制和移动，不用开第二个资源管理器。
+- **一个窗口一到四块面板** —— 双窗格或 2×2 四栏，用 F5 / F6 复制和移动，不用开第二个资源管理器。
 - **小而本地** —— 安装包约 5 MB（Tauri：Rust + WebView2），按用户安装、不需要管理员，无账号、无遥测。
 
 ## 功能
@@ -61,20 +59,20 @@ Starfold 是一个免费、开源的 Windows 10/11 文件管理器：分栏视�
 
 ### 毛玻璃与透明
 
-![开着模糊透明（Acrylic）的 Starfold，压在彩色壁纸上](docs/screenshots/transparency.png)
-
 - **默认毛玻璃** —— 标题栏、工具栏和标签页在同一条半透明模糊的底板上，滚动时列表从下面透出来；菜单、命令面板和提示也是毛玻璃。
 - **窗口模糊透明** —— 桌面和其它窗口像 Windows 11 的 Acrylic 一样在应用后面模糊透出，三档强度：轻微、中等、强烈。文字在浅色、深色和花哨壁纸上都保持 WCAG AA 对比度。默认关闭。
 - **打开方式**：更多 → 外观 → 透明，或在 Ctrl+K 里输入「透明」。
 - 需要 Windows 11 22H2 或更新，并开启「透明效果」；Windows 10 和更早的 Windows 11 不提供该选项。窗口失焦时会变成不透明，和别的 Windows 程序一样。
 
-### 双窗格
+### 单栏、双栏、四栏
 
-![双窗格：左侧分栏视图，右侧列表视图](docs/screenshots/split-view.png)
+![双栏布局：左侧分栏视图，右侧列表视图](docs/screenshots/split-view.png)
 
-- **Ctrl+Shift+D** 把窗口分成两个独立面板；Tab 切换。
-- **F5 / F6** 复制或移动选中项到另一侧，像 Total Commander。
-- 拖动分隔条调整比例（双击 = 1:1），比例会记住。
+- **Ctrl+Shift+D** 在单栏 → 双栏 → 四栏 → 单栏之间循环；工具栏的布局按钮可以直接选。
+- **四栏**是 2×2 网格，Tab 在可见面板间循环。
+- **F5 / F6** 复制或移动选中项到下一个面板，像 Total Commander。
+- 双栏可拖动分隔条调整比例（双击 = 1:1），比例会记住。每个标签页记住自己的布局，重启后恢复。
+- 窗口窄于 1000 px 时只显示当前面板；拉宽后恢复其余面板。
 
 ### 命令面板
 
@@ -108,8 +106,6 @@ Starfold 是一个免费、开源的 Windows 10/11 文件管理器：分栏视�
 
 ### 远程访问
 
-![在浏览器里打开 Starfold 网页版，正在浏览一个文件夹](docs/screenshots/remote-web.png)
-
 - **更多 → 远程访问** 会在 Starfold 里起一个小型 HTTP 服务，向浏览器提供自适应网页（简体中文）。在另一台电脑或手机的浏览器里可以浏览共享文件夹、搜索、预览图片、文本、PDF、视频和音频，上传文件或整个文件夹，下载、新建文件夹、重命名、复制、剪切、粘贴，以及删除到回收站或永久删除。
 - **默认私密** —— 服务只监听 127.0.0.1。要让局域网内其它设备访问，打开「允许局域网访问」。需要 32 位随机令牌，浏览器首次登录后会记住。
 - **共享文件夹** —— 远程浏览器只能访问勾选的文件夹或磁盘；勾选磁盘会包含其中所有内容。取消勾选会立即对远程浏览器关闭。默认勾选所有本地磁盘，暴露前请先缩小范围。
@@ -134,8 +130,8 @@ Starfold 是一个免费、开源的 Windows 10/11 文件管理器：分栏视�
 | Ctrl+T | 新建标签页 |
 | Ctrl+W | 关闭标签页 |
 | Ctrl+K | 命令面板（Ctrl+Enter = 搜文件） |
-| Ctrl+Shift+D | 分成两个面板 |
-| F5 / F6 | 复制 / 移动选中项到另一侧（双窗格） |
+| Ctrl+Shift+D | 在单栏、双栏、四栏之间循环 |
+| F5 / F6 | 复制 / 移动选中项到下一个面板（双栏或四栏） |
 | 空格 | 预览 |
 | Ctrl+Z / Ctrl+Y | 撤销 / 重做 |
 
@@ -154,10 +150,10 @@ Starfold 是一个免费、开源的 Windows 10/11 文件管理器：分栏视�
 | Alt+→ | 前进 |
 | Alt+↑ / Ctrl+↑ | 上级目录 |
 | Ctrl+L | 编辑路径 |
-| Ctrl+F | 聚焦搜索框（Enter = 递归搜索，↓ = 进入结果，Esc = 清空） |
+| Ctrl+F | 打开命令面板 / 搜索（Ctrl+Enter = 搜文件，Esc = 清空） |
 | Ctrl+C / Ctrl+X / Ctrl+V | 复制 / 剪切 / 粘贴（Windows 剪贴板） |
 | Ctrl+Shift+Z | 重做 |
-| Tab | 切换活动面板（双窗格） |
+| Tab | 切换活动面板（双栏或四栏） |
 | Ctrl+Tab / Ctrl+Shift+Tab | 下一个 / 上一个标签页 |
 | Ctrl+1 … Ctrl+9 | 跳到标签 1–8 / 最后一个 |
 | Ctrl+D | 复制副本 |
@@ -166,7 +162,7 @@ Starfold 是一个免费、开源的 Windows 10/11 文件管理器：分栏视�
 | F2 | 重命名 |
 | Delete | 移到回收站（回收站里：永久删除） |
 | Shift+Delete | 永久删除（需确认） |
-| Ctrl+R / F5 | 刷新（非双窗格时 F5） |
+| Ctrl+R / F5 | 刷新（双栏、四栏之外 F5 才是刷新） |
 | Ctrl+Shift+. | 显示 / 隐藏隐藏文件 |
 | Esc | 清空选择；关闭搜索结果；关闭菜单和对话框 |
 | ← / →、Esc | 上一个 / 下一个文件，关闭（预览中） |
@@ -202,7 +198,7 @@ Starfold 会发起三类网络请求。它每天最多一次向 GitHub API（api
 
 ## 从源码构建
 
-需要 [Node.js](https://nodejs.org/) 20+、[Rust](https://rustup.rs/)（stable）、[Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)（「使用 C++ 的桌面开发」）和 WebView2（Windows 10/11 已预装）。
+需要 [Node.js](https://nodejs.org/) 20.19+ 或 22.12+、[Rust](https://rustup.rs/)（stable）、[Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)（「使用 C++ 的桌面开发」）和 WebView2（Windows 10/11 已预装）。
 
 ```powershell
 npm install

@@ -1,21 +1,21 @@
 name: Feature request
-description: Suggest an idea for Dirwise
+description: Suggest an idea for Starfold
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
-      value: Thanks for the idea! Please search the [existing issues](https://github.com/arcly-studio/dirwise/issues) first. You can write in English or Czech.
+      value: Thanks for the idea! Please search the [existing issues](https://github.com/zuaonew-ops/starfold/issues) first. You can write in English, Czech or Chinese.
   - type: textarea
     id: problem
     attributes:
       label: What would you like to do?
-      description: The task or situation where Dirwise falls short today.
+      description: The task or situation where Starfold falls short today.
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: How could Dirwise help?
+      label: How could Starfold help?
       description: How you imagine it working – a shortcut, a menu item, a view …
   - type: textarea
     id: alternatives

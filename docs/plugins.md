@@ -282,6 +282,8 @@ export default {
 
 打包出来的 `dist/main.js` 首行加上 `// dirwise-plugin: {...}`，就是一个可安装的单文件插件。
 
+前缀 `dirwise-plugin` 是历史名称，为兼容已有插件而保留；新插件继续使用这个前缀。
+
 ## 调试
 
 - 插件管理页的列表会显示加载失败的插件和浏览器给出的错误文本（例如 `plugin has no activate()`、语法错误）。

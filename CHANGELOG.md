@@ -2,10 +2,15 @@
 
 Notable changes in each Starfold release (releases up to 1.5.2 came out as Dirwise, the upstream project this fork is based on). Installers are on the [Releases](https://github.com/zuaonew-ops/starfold/releases) page.
 
+## [1.0.2](https://github.com/zuaonew-ops/starfold/releases/tag/v1.0.2) – 2026-11-30
+
+- **Repository housekeeping** – removed the retired Astro marketing site, Microsoft Store and winget packaging, obsolete brand art and stale screenshots; refreshed the English, Simplified Chinese and Czech READMEs, and updated the self-hosted share and relay pages to the Starfold name.
+
 ## [1.0.1](https://github.com/zuaonew-ops/starfold/releases/tag/v1.0.1) – 2026-11-30
 
 - **In-app updates** – the update bar downloads the signed installer inside Starfold, shows download progress, installs it over the current copy and restarts; settings and plugins are kept. Use More → Check for Updates to check at any time.
-- **Four-pane layout** – switch between one, two and four panes from the toolbar or with Ctrl+Shift+D; the choice is remembered across tabs and restarts.
+- **Four-pane layout** – switch between one, two and four panes from the toolbar or with Ctrl+Shift+D; each tab remembers its own layout, and it is restored after a restart.
+- **No installer language prompt** – the NSIS setup no longer shows a language picker, so in-app updates can install unattended. The app language is still chosen in More → Language.
 - **Toolbar search opens the command palette** – click the search field, press Ctrl+K or Ctrl+F, and type a folder, action or tag; Ctrl+Enter searches files in the current folder.
 - **Languages as plugins** – every language other than English and Simplified Chinese is a removable plugin, and built-in plugins can be removed and restored.
 - **Versioning** – npm run version:patch keeps package.json, package-lock.json, Cargo.toml and Cargo.lock in step before a release build.
@@ -29,7 +34,7 @@ Notable changes in each Starfold release (releases up to 1.5.2 came out as Dirwi
   - **Custom shortcuts** (Ctrl+Shift+K) with recording, conflict checking, per-command reset and reset all.
   - **Folder tree** in the sidebar (More → View → Folder Tree), loaded on demand and following the current folder.
   - All new UI strings are translated into English, Czech and Simplified Chinese.
-- **Chinese installer** – the NSIS setup now includes Simplified Chinese in its language selector.
+- **Chinese installer** – the NSIS setup now includes Simplified Chinese in its language selector (from 1.0.1 the setup no longer shows the selector, so updates can run unattended).
 
 ## [1.7.0](https://github.com/arcly-studio/dirwise/releases/tag/v1.7.0) – 2026-11-04
 

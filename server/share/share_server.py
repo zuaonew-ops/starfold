@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Dirwise 共享盘服务：把 /srv/dirwise-shared 以"远程设备"的形式提供给 Dirwise 客户端（可读可写），
+# Starfold 共享盘服务：把 /srv/dirwise-shared 以"远程设备"的形式提供给 Starfold 客户端（可读可写），
 # 同时保留浏览器里的只读浏览页（/share/）。
 import html
 import http.server
@@ -268,7 +268,7 @@ LOGIN_PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>需要密码 · Dirwise 共享盘</title>
+<title>需要密码 · Starfold 共享盘</title>
 <style>
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
@@ -287,7 +287,7 @@ footer { margin-top: 18px; color: #5b616a; font-size: 12px; text-align: center; 
 </head>
 <body>
 <form class="card" method="post" action="@@PREFIX@@/login">
-<h1>Dirwise 共享盘</h1>
+<h1>Starfold 共享盘</h1>
 <p>这个链接需要访问密码，请输入服务器上设置的密码。</p>
 @@ERROR@@
 <input type="hidden" name="next" value="@@NEXT@@">
@@ -302,7 +302,7 @@ footer { margin-top: 18px; color: #5b616a; font-size: 12px; text-align: center; 
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    server_version = "DirwiseShare/2.0"
+    server_version = "StarfoldShare/2.0"
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):
@@ -864,13 +864,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         signout = ""
         if share_password():
             signout = '<a class="signout" href="' + PREFIX + '/logout">退出</a>'
-        head_top = '<div class="head"><h1>Dirwise 共享盘</h1>' + signout + "</div>"
+        head_top = '<div class="head"><h1>Starfold 共享盘</h1>' + signout + "</div>"
         page = """<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>""" + html.escape(title) + """ · Dirwise 共享盘</title>
+<title>""" + html.escape(title) + """ · Starfold 共享盘</title>
 <style>
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
@@ -907,13 +907,13 @@ footer { color: #5b616a; font-size: 12px; padding: 0 28px 20px; }
 <body>
 <header>""" + head_top + """<div class="crumbs">""" + crumbs_html(rel_parts) + """</div></header>
 <main>
-<div class="bar">""" + parent_link(rel_parts) + """<span class="notice">浏览器只读预览 · 上传请用 Dirwise 客户端</span></div>
+<div class="bar">""" + parent_link(rel_parts) + """<span class="notice">浏览器只读预览 · 上传请用 Starfold 客户端</span></div>
 <table>
 <thead><tr><th></th><th>名称</th><th>类型</th><th class="size">大小</th><th class="time">修改时间</th></tr></thead>
 <tbody>""" + "".join(rows) + """</tbody>
 </table>
 </main>
-<footer>由 Dirwise 中转服务器提供 · 在 Dirwise 客户端里可以浏览和上传</footer>
+<footer>由 Starfold 中转服务器提供 · 在 Starfold 客户端里可以浏览和上传</footer>
 </body>
 </html>"""
         data = page.encode("utf-8")
@@ -1001,5 +1001,5 @@ class Server(http.server.ThreadingHTTPServer):
 if __name__ == "__main__":
     os.makedirs(ROOT, exist_ok=True)
     os.makedirs(TRASH, exist_ok=True)
-    print("Dirwise share listening on %s:%d root=%s" % (HOST, PORT, ROOT), flush=True)
+    print("Starfold share listening on %s:%d root=%s" % (HOST, PORT, ROOT), flush=True)
     Server((HOST, PORT), Handler).serve_forever()

@@ -2,15 +2,18 @@
   "name": "starfold",
   "productName": "Starfold",
   "private": true,
-  "version": "1.0.1",
-  "description": "A fast, keyboard-friendly file manager for Windows",
-  "author": "Arcly Studio",
+  "version": "1.0.2",
+  "description": "A fast, keyboard-friendly Windows file manager with one to four panes, tabs and remote access",
+  "author": "Starfold contributors",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/arcly-studio/dirwise.git"
+    "url": "https://github.com/zuaonew-ops/starfold.git"
   },
   "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "npm run i18n:check && tsc && npm run plugins && vite build",

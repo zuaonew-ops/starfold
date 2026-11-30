@@ -4,7 +4,7 @@
 
 # Starfold
 
-**Rychlý správce souborů pro Windows ovladatelný klávesnicí – sloupcové zobrazení, záložky, rozdělené okno, rychlý náhled a Ctrl+K.**
+**Rychlý správce souborů pro Windows ovladatelný klávesnicí – sloupcové zobrazení, záložky, jeden až čtyři panely, rychlý náhled a Ctrl+K.**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **Čeština** · [Vydání](https://github.com/zuaonew-ops/starfold/releases) · [Issues](https://github.com/zuaonew-ops/starfold/issues) · [Soukromí](PRIVACY.md)
 
@@ -15,19 +15,17 @@
 
 <p align="center"><a href="https://github.com/zuaonew-ops/starfold/releases/latest"><img src="docs/buttons/download-cs.svg" alt="Stáhnout pro Windows" height="68"></a></p>
 
-<img src="docs/demo.gif" width="960" alt="Ukázka Starfold: soubory zajíždějí pod skleněný toolbar, zapnutí rozmazané průhlednosti a změna její síly z palety Ctrl+K">
-
 </div>
 
 > **Starfold je fork projektu [Dirwise](https://github.com/arcly-studio/dirwise)** od Arcly Studio (MIT) se zjednodušenou čínštinou, relay serverem chráněným heslem, kapacitou vzdálených disků a několika dalšími úpravami. Původní projekt a všechny použité open-source knihovny jsou uvedeny v [CREDITS.md](CREDITS.md).
 
-Starfold je bezplatný open-source správce souborů pro Windows 10/11 se sloupcovým zobrazením, záložkami, rozděleným oknem, okamžitým náhledem a paletou příkazů Ctrl+K.
+Starfold je bezplatný open-source správce souborů pro Windows 10/11 se sloupcovým zobrazením, záložkami, jedním až čtyřmi panely, okamžitým náhledem a paletou příkazů Ctrl+K.
 
 ## Proč Starfold?
 
 - **Sloupcové zobrazení** – Miller columns s náhledovým panelem, pro procházení hlubokých stromů složek. Průzkumník nic takového nemá.
 - **Klávesnice na prvním místě** – Ctrl+K otevře paletu příkazů se složkami, akcemi a štítky; mezerník otevře náhled.
-- **Dva panely v jednom okně** – rozdělené okno s kopírováním a přesunem přes F5 / F6, bez druhého okna Průzkumníku.
+- **Jeden až čtyři panely v jednom okně** – dva panely nebo mřížka 2×2, s kopírováním a přesunem přes F5 / F6, bez druhého okna Průzkumníku.
 - **Malý a lokální** – jeden instalátor okolo 5 MB (Tauri: Rust + WebView2), instaluje se pro uživatele bez práv správce, bez účtu a bez telemetrie.
 
 ## Funkce
@@ -61,20 +59,20 @@ Některé z těchto funkcí následují [Files](https://files.community), open-s
 
 ### Skleněný vzhled a průhlednost
 
-![Starfold s rozmazanou průhledností (Acrylic) nad barevnou tapetou](docs/screenshots/transparency.png)
-
 - **Skleněný vzhled jako výchozí** – titulek, toolbar a záložky leží na jedné poloprůhledné rozmazané desce a výpis pod ní při scrollu prosvítá; skleněná jsou i menu, paleta příkazů a tooltipy.
 - **Rozmazané průhledné okno** – za aplikací rozmazaně prosvítá plocha a ostatní okna (Acrylic jako ve Windows 11), ve třech silách: jemná, střední a silná. Text drží kontrast WCAG AA nad světlou, tmavou i pestrou tapetou. Ve výchozím stavu vypnuté.
 - **Zapnutí** v Více → Vzhled → Průhlednost, nebo z palety příkazů (Ctrl+K, napiš „průhlednost“).
 - Potřebuje Windows 11 22H2 nebo novější se zapnutými Efekty průhlednosti; ve Windows 10 a starších Windows 11 se volba nenabízí. Okno bez fokusu je plné, jako ostatní okna Windows.
 
-### Rozdělené okno
+### Jeden, dva nebo čtyři panely
 
-![Rozdělené okno: vlevo Sloupce, vpravo Seznam](docs/screenshots/split-view.png)
+![Dva panely: vlevo Sloupce, vpravo Seznam](docs/screenshots/split-view.png)
 
-- **Ctrl+Shift+D** rozdělí okno na dva nezávislé panely; `Tab` mezi nimi přepíná.
-- **F5 / F6** zkopíruje nebo přesune výběr do druhého panelu, jako v Total Commanderu.
-- Poměr panelů jde táhnout dělicí čárou (dvojklik = 1:1) a ukládá se.
+- **Ctrl+Shift+D** přepíná jeden panel → dva panely → čtyři panely → jeden; přepínač rozložení v panelu nástrojů vybere přímo.
+- **Čtyři panely** tvoří mřížku 2×2. `Tab` prochází viditelné panely.
+- **F5 / F6** zkopíruje nebo přesune výběr do dalšího panelu, jako v Total Commanderu.
+- Dělicí čáru mezi dvěma panely lze táhnout (dvojklik = 1:1); poměr se pamatuje. Každá záložka si drží vlastní rozložení a po restartu ho dostane zpět.
+- V okně užším než 1000 px je vidět jen aktivní panel; po rozšíření se ostatní vrátí.
 
 ### Paleta příkazů
 
@@ -108,8 +106,6 @@ Některé z těchto funkcí následují [Files](https://files.community), open-s
 
 ### Vzdálený přístup
 
-![Webová aplikace Starfold v prohlížeči při procházení složky](docs/screenshots/remote-web.png)
-
 - **Více → Vzdálený přístup** spustí v Starfold malý HTTP server a nabídne responzivní webovou aplikaci v čínštině. Z jiného počítače nebo telefonu v ní procházíš sdílené složky, hledáš, prohlížíš obrázky, text, PDF, video a zvuk, nahráváš soubory i celé složky, stahuješ, vytváříš složky, přejmenováváš, kopíruješ, vyjímáš, vkládáš a mažeš do Koše nebo trvale.
 - **Soukromé ve výchozím stavu** – server poslouchá jen na 127.0.0.1. Pro zařízení ve tvé síti zapni **Povolit přístup v LAN**. Přístup vyžaduje náhodný 32znakový token, který si prohlížeč po prvním přihlášení uloží.
 - **Sdílené složky** – vzdálený prohlížeč se dostane jen do zaškrtnutých složek a disků; zaškrtnutý disk zahrnuje vše v něm. Odškrtnutí složku okamžitě zavře. Výchozí jsou všechny místní disky, proto je před zveřejněním serveru zúž.
@@ -138,7 +134,7 @@ auth.method = "token"
 auth.token = "nahrad-dlouhym-nahodnym-tajemstvim"
 
 [[proxies]]
-name = "dirwise"
+name = "starfold"
 type = "tcp"
 localIP = "127.0.0.1"
 localPort = 47821
@@ -174,8 +170,8 @@ V Starfold pak nastav veřejnou adresu na `https://files.example.com`. Caddy cer
 | `Ctrl+T` | Nová záložka |
 | `Ctrl+W` | Zavřít záložku |
 | `Ctrl+K` | Paleta příkazů (`Ctrl+Enter` = hledat soubory) |
-| `Ctrl+Shift+D` | Rozdělit okno na dva panely |
-| `F5` / `F6` | Kopírovat / přesunout výběr do druhého panelu (rozdělené okno) |
+| `Ctrl+Shift+D` | Přepínat jeden, dva a čtyři panely |
+| `F5` / `F6` | Kopírovat / přesunout výběr do dalšího panelu (dva nebo čtyři panely) |
 | `Mezerník` | Náhled |
 | `Ctrl+Z` / `Ctrl+Y` | Zpět / znovu |
 
@@ -194,10 +190,10 @@ V Starfold pak nastav veřejnou adresu na `https://files.example.com`. Caddy cer
 | `Alt+→` | Vpřed |
 | `Alt+↑` / `Ctrl+↑` | Nadřazená složka |
 | `Ctrl+L` | Editace cesty |
-| `Ctrl+F` | Pole hledání (`Enter` = rekurzivní hledání, `↓` = do výsledků, `Esc` = vymazat) |
+| `Ctrl+F` | Otevřít paletu příkazů / hledání (`Ctrl+Enter` = hledat soubory, `Esc` = vymazat) |
 | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` | Kopírovat / vyjmout / vložit (schránka Windows) |
 | `Ctrl+Shift+Z` | Znovu |
-| `Tab` | Přepnout aktivní panel (rozdělené okno) |
+| `Tab` | Přepnout aktivní panel (dva nebo čtyři panely) |
 | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Další / předchozí záložka |
 | `Ctrl+1` … `Ctrl+9` | Záložka 1–8 / poslední záložka |
 | `Ctrl+D` | Duplikovat |
@@ -206,7 +202,7 @@ V Starfold pak nastav veřejnou adresu na `https://files.example.com`. Caddy cer
 | `F2` | Přejmenovat |
 | `Delete` | Přesunout do koše (v Koši: smazat trvale) |
 | `Shift+Delete` | Smazat trvale (s potvrzením) |
-| `Ctrl+R` / `F5` | Obnovit (`F5` mimo rozdělené okno) |
+| `Ctrl+R` / `F5` | Obnovit (`F5` mimo dvou- a čtyřpanelové rozložení) |
 | `Ctrl+Shift+.` | Zobrazit / skrýt skryté soubory |
 | `Esc` | Zrušit výběr; zavřít výsledky hledání; zavřít menu a dialogy |
 | `←` / `→`, `Esc` | Předchozí / další soubor, zavřít (v náhledu) |
@@ -238,11 +234,11 @@ Aktualizace z verze 1.5.x (vydané před přejmenováním na Starfold): instalá
 
 ## Soukromí
 
-Starfold dělá tři druhy síťových požadavků. Nejvýš jednou denně se zeptá GitHub API (`api.github.com/repos/zuaonew-ops/starfold/releases/latest`), jestli existuje novější verze, a pokud ano, ukáže proužek s tlačítkem Aktualizovat. Po kliknutí stáhne podepsaný instalátor z vydání na GitHubu a nainstaluje ho na místo, nastavení zůstane a Starfold se restartuje; vypnout jde v Více → Kontrolovat aktualizace. Když je zapnutý **Vzdálený přístup**, běží v Starfold místní HTTP server a prohlížeče, které povolíš, mohou číst a měnit sdílené složky; server se zastaví, když ho vypneš nebo ukončíš Starfold. Když jsou zapnutá **Vzdálená zařízení**, Starfold drží odchozí WebSocket na zadanou adresu relay serveru a ten přenáší stejný provoz souborů i token zařízení; výchozí relay neexistuje, nic se neodešle, dokud adresu nezadáš a zařízení nezapneš, a případné heslo k relay zůstává v místním nastavení aplikace. Nic se neposílá nám ani třetí straně a neshromažďuje se žádná telemetrie. Úplné [zásady ochrany soukromí](PRIVACY.md).
+Starfold dělá tři druhy síťových požadavků. Nejvýš jednou denně se zeptá GitHub API (`api.github.com/repos/zuaonew-ops/starfold/releases/latest`), jestli existuje novější verze, a pokud ano, ukáže proužek s tlačítkem Aktualizovat. Po kliknutí stáhne podepsaný instalátor z vydání na GitHubu a nainstaluje ho na místo, nastavení zůstane a Starfold se restartuje. Když je zapnutý **Vzdálený přístup**, běží v Starfold místní HTTP server a prohlížeče, které povolíš, mohou číst a měnit sdílené složky; server se zastaví, když ho vypneš nebo ukončíš Starfold. Když jsou zapnutá **Vzdálená zařízení**, Starfold drží odchozí WebSocket na zadanou adresu relay serveru a ten přenáší stejný provoz souborů i token zařízení; výchozí relay neexistuje, nic se neodešle, dokud adresu nezadáš a zařízení nezapneš, a případné heslo k relay zůstává v místním nastavení aplikace. Nic se neposílá nám ani třetí straně a neshromažďuje se žádná telemetrie. Úplné [zásady ochrany soukromí](PRIVACY.md).
 
 ## Sestavení ze zdrojáků
 
-Potřebuješ [Node.js](https://nodejs.org/) 20+, [Rust](https://rustup.rs/) (stable), [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) („Vývoj desktopových aplikací pomocí C++“) a WebView2 (ve Windows 10/11 už je).
+Potřebuješ [Node.js](https://nodejs.org/) 20.19+ nebo 22.12+, [Rust](https://rustup.rs/) (stable), [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) („Vývoj desktopových aplikací pomocí C++“) a WebView2 (ve Windows 10/11 už je).
 
 ```powershell
 npm install

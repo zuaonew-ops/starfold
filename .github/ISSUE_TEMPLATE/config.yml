@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Support and known issues
-    url: https://arcly-studio.github.io/dirwise/support/
-    about: Finding your version, the SmartScreen warning, transparency on Windows 10 and more.
+    url: https://github.com/zuaonew-ops/starfold/issues
+    about: Report a bug, ask about SmartScreen, transparency or anything else.
   - name: Ideas and voting
-    url: https://arcly-studio.github.io/dirwise/ideas/
-    about: Suggest an improvement or upvote ideas from others in GitHub Discussions.
+    url: https://github.com/zuaonew-ops/starfold/issues/new
+    about: Suggest an improvement or describe a feature you want.

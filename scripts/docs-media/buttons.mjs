@@ -1,6 +1,6 @@
 // Tlačítka „Download for Windows“ do docs/buttons/ (download.svg, download-cs.svg).
 // Text je převedený na křivky z Inter (OFL, @fontsource/inter), takže GitHub vykreslí všude stejně.
-// Verze z package.json, velikost z instalátoru src-tauri/target/release/bundle/nsis/Dirwise_<verze>_x64-setup.exe.
+// Verze z package.json, velikost z instalátoru src-tauri/target/release/bundle/nsis/Starfold_<verze>_x64-setup.exe.
 // node scripts/docs-media/buttons.mjs   (po `npm run tauri build` vydávané verze)
 import fs from "fs";
 import { fileURLToPath } from "url";
@@ -8,7 +8,7 @@ import opentype from "opentype.js";
 
 const root = (p) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const { version } = JSON.parse(fs.readFileSync(root("package.json"), "utf8"));
-const installer = root(`src-tauri/target/release/bundle/nsis/Dirwise_${version}_x64-setup.exe`);
+const installer = root(`src-tauri/target/release/bundle/nsis/Starfold_${version}_x64-setup.exe`);
 if (!fs.existsSync(installer)) {
   console.error(`Chybí instalátor ${installer} – nejdřív npm run tauri build.`);
   process.exit(1);
@@ -16,7 +16,10 @@ if (!fs.existsSync(installer)) {
 // MiB s jedním desetinným místem, jak velikost ukazuje Průzkumník i GitHub.
 const mb = (fs.statSync(installer).size / 1024 / 1024).toFixed(1);
 
-const font = (f) => opentype.parse(fs.readFileSync(root(`node_modules/@fontsource/inter/files/${f}`)).buffer);
+const font = (f) => {
+  const data = fs.readFileSync(root(`node_modules/@fontsource/inter/files/${f}`));
+  return opentype.parse(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+};
 const semi = font("inter-latin-600-normal.woff");
 const reg = font("inter-latin-400-normal.woff");
 

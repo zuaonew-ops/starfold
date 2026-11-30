@@ -4,7 +4,7 @@
 
 # Starfold
 
-**A fast, keyboard-friendly file manager for Windows — column view, tabs, split view, instant preview and Ctrl+K.**
+**A fast, keyboard-friendly file manager for Windows — column view, tabs, one to four panes, instant preview and Ctrl+K.**
 
 **English** · [简体中文](README.zh-CN.md) · [Čeština](README.cs.md) · [Releases](https://github.com/zuaonew-ops/starfold/releases) · [Issues](https://github.com/zuaonew-ops/starfold/issues) · [Privacy](PRIVACY.md)
 
@@ -15,19 +15,17 @@
 
 <p align="center"><a href="https://github.com/zuaonew-ops/starfold/releases/latest"><img src="docs/buttons/download.svg" alt="Download for Windows" height="68"></a></p>
 
-<img src="docs/demo.gif" width="960" alt="Starfold demo: files scrolling under the glass toolbar, blurred transparency turned on and its strength changed from the Ctrl+K command palette">
-
 </div>
 
 > **Starfold is a fork of [Dirwise](https://github.com/arcly-studio/dirwise)** by Arcly Studio (MIT), with Simplified Chinese UI, a password-protected relay for remote devices, remote drive capacity bars and a few other additions. The original project and everyone whose work it builds on are credited in [CREDITS.md](CREDITS.md).
 
-Starfold is a free, open-source file manager for Windows 10/11 with column view, tabs, split view, instant preview and a Ctrl+K command palette.
+Starfold is a free, open-source file manager for Windows 10/11 with column view, tabs, one to four panes, instant preview and a Ctrl+K command palette.
 
 ## Why Starfold?
 
 - **Column view** – Miller columns with a preview pane, for browsing deep folder trees. File Explorer has nothing like it.
 - **Keyboard first** – Ctrl+K opens a command palette for folders, actions and tags; Space opens a preview.
-- **Two panels in one window** – split view with F5 / F6 copy and move, without a second Explorer window.
+- **One to four panes** – two panes or a 2×2 grid of four, with F5 / F6 copy and move, without a second Explorer window.
 - **Small and local** – a single installer around 5 MB (Tauri: Rust + WebView2), installs per user without admin rights, no account and no telemetry.
 
 ## Features
@@ -61,20 +59,20 @@ Several of these follow [Files](https://files.community), an open-source file ma
 
 ### Glass look & transparency
 
-![Starfold with blurred transparency (Acrylic) over a colorful wallpaper](docs/screenshots/transparency.png)
-
 - **Glass look by default** – the title bar, toolbar and tabs sit on one translucent, blurred plate and the list shows through as you scroll; menus, the command palette and tooltips are glass too.
 - **Blurred transparent window** – the desktop and other windows show through the app, blurred like Windows 11 Acrylic, in three strengths: Subtle, Medium and Strong. Text keeps WCAG AA contrast over light, dark and colourful wallpapers. Off by default.
 - **Turn it on** in More → Appearance → Transparency, or from the command palette (Ctrl+K, type “transparency”).
 - Needs Windows 11 22H2 or later with Transparency effects on; on Windows 10 and older Windows 11 the option isn't offered. When the window isn't active it turns solid, like other Windows windows.
 
-### Split view
+### One, two or four panes
 
-![Split view: Column view on the left, List view on the right](docs/screenshots/split-view.png)
+![Two-pane layout: Column view on the left, List view on the right](docs/screenshots/split-view.png)
 
-- **Ctrl+Shift+D** splits the window into two independent panels; `Tab` switches between them.
-- **F5 / F6** copy or move the selection to the other panel, like in Total Commander.
-- Drag the divider to resize (double-click = 1:1); the ratio is remembered.
+- **Ctrl+Shift+D** cycles one pane → two panes → four panes → one; the layout switcher in the toolbar picks one directly.
+- **Four panes** are a 2×2 grid. `Tab` moves through the visible panes.
+- **F5 / F6** copy or move the selection to the next pane, like in Total Commander.
+- Drag the divider between two panes to resize (double-click = 1:1); the ratio is remembered. Each tab keeps its own layout and gets it back after a restart.
+- In a window narrower than 1000 px only the active pane is shown; widen the window to see the others.
 
 ### Command palette
 
@@ -108,8 +106,6 @@ Several of these follow [Files](https://files.community), an open-source file ma
 
 ### Remote access
 
-![The Starfold web app open in a browser, browsing a folder](docs/screenshots/remote-web.png)
-
 - **More → Remote access** starts a small HTTP server inside Starfold and serves a responsive web app in Simplified Chinese. From another computer or phone browser you can browse shared folders, search, preview images, text, PDF, video and audio, upload files or whole folders, download, create folders, rename, copy, cut, paste, and delete to the Recycle Bin or permanently.
 - **Private by default** – the server listens on 127.0.0.1 only. Turn on **Allow LAN access** for other devices on your network. A random 32-character token is required, and browsers store it after the first login.
 - **Shared folders** – remote browsers can only reach the checked folders or drives; checking a drive includes everything inside it. Unchecking a folder closes it to remote browsers immediately. The default is every local drive, so narrow it before exposing the server.
@@ -138,7 +134,7 @@ auth.method = "token"
 auth.token = "replace-with-a-long-random-secret"
 
 [[proxies]]
-name = "dirwise"
+name = "starfold"
 type = "tcp"
 localIP = "127.0.0.1"
 localPort = 47821
@@ -175,8 +171,8 @@ Then set the public address in Starfold to `https://files.example.com`. Caddy ob
 | `Ctrl+T` | New tab |
 | `Ctrl+W` | Close tab |
 | `Ctrl+K` | Command palette (`Ctrl+Enter` = search files) |
-| `Ctrl+Shift+D` | Split window into two panels |
-| `F5` / `F6` | Copy / move selection to the other panel (split view) |
+| `Ctrl+Shift+D` | Cycle one, two and four panes |
+| `F5` / `F6` | Copy / move selection to the next pane (two or four panes) |
 | `Space` | Preview |
 | `Ctrl+Z` / `Ctrl+Y` | Undo / redo |
 
@@ -195,10 +191,10 @@ Then set the public address in Starfold to `https://files.example.com`. Caddy ob
 | `Alt+→` | Forward |
 | `Alt+↑` / `Ctrl+↑` | Go to parent folder |
 | `Ctrl+L` | Edit path |
-| `Ctrl+F` | Focus search field (`Enter` = recursive search, `↓` = into results, `Esc` = clear) |
+| `Ctrl+F` | Open the command palette / search (`Ctrl+Enter` = search files, `Esc` = clear) |
 | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` | Copy / cut / paste (Windows clipboard) |
 | `Ctrl+Shift+Z` | Redo |
-| `Tab` | Switch active panel (split view) |
+| `Tab` | Switch active pane (two or four panes) |
 | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous tab |
 | `Ctrl+1` … `Ctrl+9` | Go to tab 1–8 / the last tab |
 | `Ctrl+D` | Duplicate |
@@ -207,7 +203,7 @@ Then set the public address in Starfold to `https://files.example.com`. Caddy ob
 | `F2` | Rename |
 | `Delete` | Move to Recycle Bin (in the Recycle Bin: delete permanently) |
 | `Shift+Delete` | Delete permanently (with confirmation) |
-| `Ctrl+R` / `F5` | Refresh (`F5` outside split view) |
+| `Ctrl+R` / `F5` | Refresh (`F5` outside two- and four-pane layouts) |
 | `Ctrl+Shift+.` | Show / hide hidden files |
 | `Esc` | Clear selection; close search results; close menus and dialogs |
 | `←` / `→`, `Esc` | Previous / next file, close (in Preview) |
@@ -239,11 +235,11 @@ Upgrading from version 1.5.x (released before the rename to Starfold): the insta
 
 ## Privacy
 
-Starfold makes three kinds of network request. At most once a day it asks the GitHub API (`api.github.com/repos/zuaonew-ops/starfold/releases/latest`) whether a newer version exists and, if so, shows a small bar with an Update button. Clicking it downloads the signed installer from the GitHub release and installs it in place, keeping your settings and restarting Starfold; turn this off in More → Check for Updates. When **Remote access** is on, Starfold runs a local HTTP server and browsers you authorize can read and change the folders you shared; the server stops when you stop it or quit Starfold. When **Remote devices** is on, Starfold keeps an outgoing WebSocket to the relay address you entered, and that relay carries the same file traffic and device token; there is no default relay and nothing is sent until you enter an address and enable it, and the relay password you type, if any, is kept in the app's local settings. Nothing is uploaded to us or any third party, and no telemetry is collected. Full [privacy policy](PRIVACY.md).
+Starfold makes three kinds of network request. At most once a day it asks the GitHub API (`api.github.com/repos/zuaonew-ops/starfold/releases/latest`) whether a newer version exists and, if so, shows a small bar with an Update button. Clicking it downloads the signed installer from the GitHub release and installs it in place, keeping your settings and restarting Starfold. When **Remote access** is on, Starfold runs a local HTTP server and browsers you authorize can read and change the folders you shared; the server stops when you stop it or quit Starfold. When **Remote devices** is on, Starfold keeps an outgoing WebSocket to the relay address you entered, and that relay carries the same file traffic and device token; there is no default relay and nothing is sent until you enter an address and enable it, and the relay password you type, if any, is kept in the app's local settings. Nothing is uploaded to us or any third party, and no telemetry is collected. Full [privacy policy](PRIVACY.md).
 
 ## Build from source
 
-Prerequisites: [Node.js](https://nodejs.org/) 20+, [Rust](https://rustup.rs/) (stable), [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) ("Desktop development with C++") and WebView2 (preinstalled on Windows 10/11).
+Prerequisites: [Node.js](https://nodejs.org/) 20.19+ or 22.12+, [Rust](https://rustup.rs/) (stable), [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) ("Desktop development with C++") and WebView2 (preinstalled on Windows 10/11).
 
 ```powershell
 npm install

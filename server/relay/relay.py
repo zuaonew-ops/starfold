@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dirwise relay: device registry + HTTP-over-WebSocket tunnel.
+"""Starfold relay: device registry + HTTP-over-WebSocket tunnel.
 
 Only binds loopback. nginx on the public port routes:
   /relay/api/*  -> 127.0.0.1:10500
@@ -323,7 +323,7 @@ async def tunnel(reader, writer, header: bytes, device_id: str):
         body = (
             "<!doctype html><meta charset=utf-8><title>设备不在线</title>"
             "<body style='font:16px system-ui;background:#111;color:#eee;padding:40px'>"
-            "<h2>设备不在线</h2><p>这台电脑的 Dirwise 没有连接到中转服务器，或设备 ID 不对。</p>"
+            "<h2>设备不在线</h2><p>这台电脑的 Starfold 没有连接到中转服务器，或设备 ID 不对。</p>"
             "</body>"
         ).encode("utf-8")
         await send_bytes(writer, http_response(404, body, "text/html; charset=utf-8"))
